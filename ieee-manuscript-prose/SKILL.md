@@ -58,6 +58,9 @@ Recommended:
 5f. **Apply §4.0e equation references** — Use `In (\ref{...})` / `In
    (\ref{...})--(m)`; do not write `Eq.` / `Eqs.` before equation numbers.
 6. **Apply §4.1 results tone** — Prefer `shows`/`presents`/`exhibits`/`indicating`;
+5g. **Apply §4.0f reader load** — Expand every acronym (including coined design
+   names), match quoted precision to measurement resolution, keep about three
+   numbers or fewer per sentence, and state setup facts once.
    avoid informal `plots ... so ...` chains.
 7. **Apply §4.2 punctuation** — Split semicolon-chained sentences; prefer periods,
    commas, `while`/`whereas` for contrast. **Do not use** em dashes (`---`) in
