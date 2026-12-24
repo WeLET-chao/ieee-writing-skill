@@ -34,9 +34,10 @@ Recommended:
    statements from abstract, intro, results, and conclusion.
 2. **Claim–evidence map** — Mark each claim as supported, partially supported,
    or unsupported by figures, tables, or cited prior work.
-3. **Apply §2 scope tightening** — Replace universal wording (`always`, `optimal`,
-   `fully solves`) with bounded phrases (`under the adopted setup`, `among the
-   evaluated cases`, `for the demonstrated reference case`).
+3. **Apply §2 scope and final-state voice** — Replace unsupported universal
+   wording (`always`, `optimal`, `fully solves`). State scope once (setup, compared
+   designs), then write claims directly; delete qualifiers that only protect the
+   authors, pre-emptive disclaimers, process history, and lists of what was not done.
 4. **Apply §3 structure**
    - Abstract: problem + method + strongest evidence; same numbers as body.
    - Introduction: motivation → gap → approach → contributions (not a figure list).

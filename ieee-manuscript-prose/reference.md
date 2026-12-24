@@ -22,15 +22,14 @@ details. A reviewer should be able to answer:
 
 ## 2. Claim Scope and Evidence Alignment
 
-Use bounded, auditable language.
-
-Prefer:
-
-- `under the adopted setup`
-- `among the evaluated cases`
-- `within the measured sweep`
-- `for the demonstrated reference case`
-- `before device-specific extraction is available`
+Write in a final-state voice: the paper is the reviewer's first and only view
+of the work, so present mature results, design rationale, and outlook. State
+scope and conditions once (setup, selection of compared designs, table notes),
+then make each claim directly at the strength the data supports. Do not repeat
+scope phrases such as `under the adopted setup` or `among the evaluated cases`
+in every claim, and do not add pre-emptive disclaimers, process history, or
+lists of what was not done. Test for each qualifier: keep it if removing it
+changes what the reader may conclude; delete it if it only protects the authors.
 
 Avoid unsupported universal wording:
 
@@ -87,7 +86,8 @@ The conclusion should do more than repeat the abstract. It should summarize:
 - what was proposed,
 - what was demonstrated,
 - what the result enables,
-- what scope remains bounded.
+- the forward outlook it supports (scope is already stated in the body; do not
+  restate it as a disclaimer).
 
 For short papers, one compact paragraph is acceptable, but it should still
 include a forward-looking design or methodology implication when supported by
