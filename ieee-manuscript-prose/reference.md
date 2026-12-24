@@ -264,20 +264,25 @@ the meaning immediately after the reference.
 
 Write for a reviewer who has never seen the project.
 
-- **Acronyms:** expand every acronym at first use in the abstract and again in
-  the body. Names coined for designs, methods, or flows in this work count as
-  acronyms. When more than a few coined names would appear, refer to designs by
-  mechanism in prose and list the names in a table.
+- **Acronyms:** expand acronyms at first use in the abstract and again in the
+  body. Common field acronyms (e.g. CMOS, RTL, STA) may stay unexpanded. Names
+  coined for designs, methods, or flows in this work are always expanded. When
+  more than a few coined names would appear, refer to designs by mechanism in
+  prose and list the names in a table.
 - **Precision matches resolution:** quote only the digits the measurement
   supports (sweep step, bracket width, tool reporting granularity, run-to-run
   spread). Ratios derived from a coarse sweep inherit its precision. Do not print
   placeholder precision such as `+0.0000~ns`.
-- **One claim per sentence:** at most about three numbers per sentence. Full
-  metric sets belong in tables. Prose cites the comparison that carries the
-  claim (see §4.0b for relative deltas).
+- **One comparison per sentence:** numbers in one sentence must belong to that
+  comparison. Full metric sets belong in tables. Prose cites the comparison that
+  carries the claim (see §4.0b for relative deltas).
 - **Setup facts once:** state tools, versions, constraints, loads, stimulus, and
   wrappers once in the methodology, then refer back instead of repeating them in
   results, captions, and the conclusion.
+- **Internal process vs. audit findings:** omit transient errors in the authors'
+  own tooling. Defects found by auditing shared artifacts (e.g. mislabeled or
+  duplicate baselines in a public library) are methodology: report them and how
+  they were handled.
 
 ### 4.1 Prose Tone for Figure and Results Discussion
 
