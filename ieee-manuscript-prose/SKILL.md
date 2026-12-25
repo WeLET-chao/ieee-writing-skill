@@ -38,6 +38,8 @@ Recommended:
    wording (`always`, `optimal`, `fully solves`). State scope once (setup, compared
    designs), then write claims directly; delete qualifiers that only protect the
    authors, pre-emptive disclaimers, process history, and lists of what was not done.
+   Apply the §2 claim-level checks to every contribution, abstract, conclusion,
+   and cover-letter item.
 4. **Apply §3 structure**
    - Abstract: problem + method + strongest evidence; same numbers as body.
    - Introduction: motivation → gap → approach → contributions (not a figure list).

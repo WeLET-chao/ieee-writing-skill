@@ -31,6 +31,26 @@ in every claim, and do not add pre-emptive disclaimers, process history, or
 lists of what was not done. Test for each qualifier: keep it if removing it
 changes what the reader may conclude; delete it if it only protects the authors.
 
+### Claim Level
+
+Content sits at one of three levels: claim (what was found or built, and what
+the reader can now know or do), evidence (the results that support it), and
+setup (the methods that make the evidence credible). Contribution lists,
+abstracts, conclusions, and cover-letter summaries are claim slots; do not fill
+them with lower-level content. Check each item in a claim slot:
+
+- **Expert test:** if a domain expert already knows it (e.g., documented tool
+  behavior), it is background or method. Present it as the basis for the
+  finding it supports, not as a contribution.
+- **So-what test:** state what the reader can now know or do. A procedure or a
+  bare number is not a claim until its consequence is stated.
+- **Number placement:** numbers that prove rigor (tolerances, vector counts,
+  zero DRC violations) belong in setup and table notes. Claim slots carry only
+  numbers that are the result.
+- **Consistency:** a claim keeps the same wording and numbers across abstract,
+  contributions, body, conclusion, and submission documents (cover letter,
+  author and corresponding-author details).
+
 Avoid unsupported universal wording:
 
 - `always`
