@@ -35,15 +35,18 @@ one citation support unrelated claims. Cite the original paper for every core
 algorithm or quality metric used in the method, and verify prior-work mechanism
 descriptions against the original paper rather than secondary summaries.
 
-## 2. Verify Metadata Against Authoritative Sources
+## 2. Verify Metadata Against Authoritative Sources (L1 Gate)
 
-Before finalizing `paper/reference.bib`, verify every **cited** entry against at
-least one authoritative source:
+Before finalizing `references.bib` (or `paper/reference.bib`), verify every
+**cited** entry against authoritative sources in this precedence order:
 
-1. DOI / Crossref record,
-2. OpenAlex or publisher page,
-3. local PDF first page in `paper/references/` when available,
-4. verified indexed literature catalogs (e.g., Siftra) when available.
+1. **Primary printed document header** (first page of `papers/<slug>/paper.md`
+   or local PDF) — authoritative whenever available; overrides secondary index
+   records on author spelling/initials, `, Jr.` suffixes, compound surnames,
+   and exact conference titles (upstream Crossref/IEEE Xplore records for older
+   scanned articles can contain OCR truncations or wrong initials),
+2. publisher landing page / DOI / Crossref record,
+3. verified indexed literature catalogs (e.g., Siftra) or OpenAlex.
 
 Verify the full identity tuple (`DOI` -> `title`, `first author`, `venue`,
 `year`): a resolvable DOI can still point to a different paper than the cited
@@ -105,10 +108,11 @@ papers and the publisher/journal landing page for journal articles.
 
 ## 4. Conference `booktitle` Format
 
-Use the standard conference acronym, without year, proceedings numbering, or
-redundant full conference titles.
+Choose **one file-consistent style** matching `ieee-venue-profiles` (do not mix
+styles within the same `.bib`):
 
-Preferred IEEE conference format:
+- **Compact acronym style** (default for short conference papers / space-bound
+  drafts): standard acronym without year or proceedings numbering:
 
 ```bibtex
 booktitle = "{IEEE ISCAS}",
@@ -123,23 +127,19 @@ booktitle = "{IEEE NEWCAS}",
 booktitle = "{IEEE IRPS}",
 ```
 
-Do **not** use forms such as:
+- **Standard IEEE Transactions proceedings style** (when required by a journal
+  profile or reviewer feedback): standard IEEE abbreviated proceedings title
+  without year or ordinal numbering, e.g.
+  `Proc. {IEEE} Int. Rel. Phys. Symp. ({IRPS})`,
+  `Proc. Eur. Solid-State Device Res. Conf. ({ESSDERC})`.
 
-- `Proceedings of the 34th European Solid-State Device Research Conference (ESSDERC)`
-- `IEEE International Symposium on Circuits and Systems (ISCAS)`
-- `Proc. IEEE Symposium on VLSI Circuits`
-- any `booktitle` containing the publication year
+In either style, avoid raw Crossref dumps such as
+`Proceedings of the 34th ...` or embedding the publication year inside
+`booktitle`.
 
-For non-IEEE conferences, use the conventional acronym directly:
-
-```bibtex
-booktitle = "{DATE}",
-booktitle = "{OECC}",
-booktitle = "{SBCCI}",
-booktitle = "{VDAT}",
-```
-
-Do not add an `IEEE` prefix unless the event is actually IEEE-sponsored.
+For non-IEEE conferences, use the conventional acronym or standard proceedings
+abbreviation directly (e.g., `{DATE}`, `{OECC}`, `{SBCCI}`, `{VDAT}`), without
+adding an `IEEE` prefix unless the event is actually IEEE-sponsored.
 
 ## 5. Author, Year, and Page Consistency
 
@@ -236,3 +236,31 @@ Recommended workflow:
 
 Every reference cited in the manuscript TeX files is high priority for full
 metadata verification even if a local PDF is not yet available.
+
+## 9. Full-Text `Ref-to-TeX` Claim Verification (L2 Gate)
+
+L1 bibliographic verification cannot detect in-text misattributions, copied
+formula typos, percentage inversions, scope drift, or simulated-as-measured
+errors. Before submission, run an L2 full-text cross-check using materialized
+`papers/<slug>/{paper.md, analysis.md, provenance.json}`:
+
+1. **Extract every `\cite{...}` occurrence** across prose, equations, tables,
+   and captions in `*.tex`.
+2. **Verify positive claims against `paper.md` / `analysis.md`**:
+   - exact equations, constants, signs, and denominators;
+   - exact numeric values, units, and direction of change (e.g. "reduced *by*
+     X%" vs. "reduced *to* X%");
+   - evaluation regime, baseline scope, and whether a cited result is
+     **measured**, **simulated**, or **analytical**.
+3. **Run negative searches directly on `paper.md`**: when a manuscript cites a
+   paper for a specific named method, distribution, model, or parameter, grep
+   `paper.md` to confirm it actually appears (0 hits indicates misattribution).
+4. **Enforce fail-closed disclosure**: references with
+   `"source_backend": "metadata_only_paywalled"` (`full_text_available: false`)
+   must be recorded as `METADATA_VERIFIED / FULLTEXT_UNAVAILABLE` in
+   `references_crosscheck_audit.md`. Never fabricate full-text quotes, and do
+   not retain sole-source unverified numerical claims resting on unavailable
+   full text.
+5. **Persist the concordance table** in `references_crosscheck_audit.md`,
+   linking each BibTeX key to `papers/<slug>/{analysis.md,paper.md}` alongside
+   its L1/L2 verdict and itemized fixes.

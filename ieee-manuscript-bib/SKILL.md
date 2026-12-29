@@ -1,6 +1,6 @@
 ---
 name: ieee-manuscript-bib
-description: "Verifies and cleans IEEE bibliography entries for circuit, device, modeling, EDA, and measurement papers: DOI/Crossref/PDF metadata checks, conference booktitle acronyms, optional journal abbreviation for layout, author/year/page consistency, and duplicate key removal. Use when editing reference.bib, fixing citations, or preparing submission-ready bibliographies."
+description: "Verifies and cleans IEEE bibliographies and performs two-tier citation auditing: L1 bibliographic metadata verification (primary printed header over upstream index records) and L2 full-text Ref-to-TeX claim verification against materialized papers/<slug>/{paper.md,analysis.md}, producing references_crosscheck_audit.md."
 disable-model-invocation: true
 ---
 
@@ -18,37 +18,34 @@ fields only to save page space.
 
 ## Inputs
 
-- `paper/reference.bib` (or user-specified `.bib`)
-- Cited keys from manuscript `*.tex`
+- `references.bib` (or `paper/reference.bib`)
+- Cited keys and surrounding claim sentences from manuscript `*.tex`
+- Materialized reference corpus: `papers/<slug>/{paper.md, analysis.md, provenance.json}` + `docs/PAPERS.md` (produced by `ieee-literature-pipeline` / `research-analyze-paper`)
 - Optional local PDFs: `paper/references/<bibkey>.pdf`
-- **Venue profile:** `ieee-venue-profiles` → citation density, trim uncited for pages, journal abbrev policy
+- **Venue profile:** `ieee-venue-profiles` → citation density, trim uncited for pages, journal/conference naming policy
 
-To fetch literature PDFs before verification, use **`ieee-literature-pipeline`**
-(search/download into `paper/literature/`, then copy cited keys to `paper/references/`).
+If `papers/<slug>/` does not yet exist for cited entries, run **`ieee-literature-pipeline`** (reverse-backfill mode) first so L2 verification is grounded in full text rather than abstracts or memory.
+
+## Two-Tier Verification Gate (L1 + L2)
+
+Never treat L1 metadata checks as sufficient for L2 claim accuracy:
+
+- **L1 — Bibliographic Metadata Gate:** Verify every cited entry's full tuple (`DOI`, `title`, ordered `author` list, `journal`/`booktitle`, `year`, `volume`, `number`, `pages`, `month`). When both exist, **primary printed document headers (`paper.md` / PDF page 1) override upstream index metadata** (Crossref / IEEE Xplore / OpenAlex), which can contain OCR truncations, wrong initials, dropped `Jr.` suffixes, or garbled compound surnames.
+- **L2 — Full-Text `Ref-to-TeX` Claim Gate:** For every `\cite{...}` occurrence in `*.tex` (prose, equations, tables, captions), cross-check the attributed claim against `papers/<slug>/paper.md` and `analysis.md`:
+  1. **Quantitative & formal accuracy:** equations, coefficients, signs, units, table values, and direction of change (guard against percentage/ratio inversions).
+  2. **Scope & evidence status:** experimental setup, evaluation scope/regime/dataset/technology, and **measured vs. simulated vs. analytical** status.
+  3. **Negative verification:** search `paper.md` directly to confirm the cited paper actually contains the attributed method, equation, or concept (0 hits = misattribution).
+  4. **Fail-closed boundary:** If a paper is paywalled and lacks local full text (`metadata_only_paywalled`), mark it explicitly as `METADATA_VERIFIED / FULLTEXT_UNAVAILABLE` in `references_crosscheck_audit.md`, do not fabricate quotes, and do not leave unverified sole-source numeric claims resting on it.
 
 ## Execution workflow
 
-1. **List cited keys** — Only verify and edit entries that appear in `\cite{...}`.
-2. **Authoritative check (§2)** — For each cited entry, confirm the full
-   `DOI`–`title`–`first author`–`venue` tuple against DOI / Crossref, OpenAlex,
-   verified indexed catalogs (e.g., Siftra), or PDF title page. Do not invent
-   metadata from memory or trust DOI reachability alone.
-3. **Fields to verify** — `title`, `author`, `journal` or `booktitle`, `year`,
-   `volume`, `number`, `pages`, `month`, `doi`.
-4. **Title rules (§3)** — Preserve official publisher casing and hyphenation;
-   on Crossref vs PDF conflict, prefer PDF title page (conferences) or publisher
-   page (journals).
-5. **Conference booktitle (§4)** — Use acronyms only, e.g. `{IEEE IFETC}`,
-   `{IEEE ISCAS}`, `{IEEE ESSDERC}`; no year, no `Proceedings of ...`.
-6. **Author/year/pages (§5)** — Fix placeholder pages (`1-14`, `1-1`); list all
-   authors without `and others`; brace surnames (`Yongfu {Li}`); `year` matches
-   published record even if key differs.
-7. **DOI and duplicates (§6)** — Add `doi` when available; sync duplicate keys;
-   strip exporter noise (`keywords`, `ISSN`) unless needed.
-8. **Journal names (§7)** — Full official titles are fine. Abbreviate only as an
-   optional, file-consistent layout measure when references need space; or use
-   `IEEEabrv.bib` at render time. Do not mix styles arbitrarily.
-9. **Compile and inspect** — Build PDF and read the rendered reference list.
+1. **List cited keys** — Only verify and edit entries that appear in `\cite{...}` (`list_cited_keys.py`).
+2. **L1 authoritative metadata check (§2)** — Confirm full `DOI`–`title`–`author`–`venue`–`year`–`pages` tuple, prioritizing the primary printed header in `papers/<slug>/paper.md` or PDF page 1 over upstream index dumps.
+3. **L2 full-text claim audit (§9)** — Inspect every `\cite{...}` sentence/table cell in `*.tex` against `papers/<slug>/{paper.md,analysis.md}`. Fix misattributions, wrong numbers/equations, or simulated-as-measured errors directly in `*.tex`.
+4. **Title & venue rules (§3–§4, §7)** — Preserve official publisher casing/hyphenation; apply venue-consistent conference `booktitle` style (compact acronym or IEEE Transactions `Proc. ...` form per `ieee-venue-profiles`) and consistent journal naming across the file.
+5. **Author/year/pages & DOI hygiene (§5–§6)** — Fix placeholder pages; list all authors without `and others`; preserve `Jr.` suffixes and brace compound surnames; strip exporter noise; sync duplicates.
+6. **Write `references_crosscheck_audit.md`** — Record per-entry L1/L2 status (`fulltext_verified`, `non_paper_verified`, `metadata_only_paywalled`), links to `papers/<slug>/{analysis.md,paper.md}`, itemized fixes, and explicit paywalled boundaries.
+7. **Compile and inspect** — Build PDF and confirm zero BibTeX/LaTeX warnings and clean rendered references.
 
 ```bash
 AGENT_SKILLS="${AGENT_SKILLS:-$(git rev-parse --show-toplevel)}"
@@ -95,12 +92,20 @@ python3 "$BIB/scripts/list_cited_keys.py" \
 
 ## Output
 
-```markdown
-## Bibliography changes
-- [key]: [field corrected + source used]
+Write/update `references_crosscheck_audit.md` and report concisely:
 
-## Unresolved entries
-- [key]: [missing PDF/DOI; what was checked]
+```markdown
+## Coverage (L1 + L2)
+- fulltext_verified: N | non_paper_verified: M | metadata_only_paywalled: K
+
+## L1 Bibliography changes
+- [key]: [field corrected + primary source used]
+
+## L2 Ref-to-TeX claim fixes
+- [file:line / Table / Eq.]: [mismatch vs papers/<slug>/paper.md + fix]
+
+## Unresolved / paywalled boundaries
+- [key]: [FULLTEXT_UNAVAILABLE or missing DOI; what was checked]
 
 ## Suggested next skill
 - ieee-manuscript-layout | ieee-manuscript-final-review

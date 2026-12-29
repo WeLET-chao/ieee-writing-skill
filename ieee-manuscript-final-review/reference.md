@@ -64,6 +64,14 @@ have float holes, label collisions, or unintended fallback fonts.
       the underlying result artifact (JSON/CSV/log) in field semantics (measured
       vs. estimated), evaluation grid/setup, denominator, and sub-item breakdown
       sums.
+- [ ] Ref-to-TeX full-text claim audit (L2 citation gate,
+      `ieee-manuscript-bib/reference.md` §9): all cited journal/conference
+      papers are materialized under `papers/<slug>/{paper.md,analysis.md}` (or
+      explicitly logged as `FULLTEXT_UNAVAILABLE` paywalled boundaries with no
+      unverified sole-source numeric claims), `references_crosscheck_audit.md`
+      is current, and every `\cite{...}` claim (equations, table values/units/
+      directions, scope, measured vs. simulated status, and negative checks)
+      matches the cited primary text.
 - [ ] Small-sample statistical tests (e.g., $n \le 10$) use exact permutation
       or exact tests rather than unlabeled asymptotic normal $p$-values.
 - [ ] Claims are bounded to demonstrated evidence; on multi-round revisions,
@@ -77,11 +85,14 @@ have float holes, label collisions, or unintended fallback fonts.
       (`ieee-manuscript-prose/reference.md` §4.3), without stiff
       `reports ... only` disclaimers.
 - [ ] Reference metadata is official and unchanged for layout purposes.
-- [ ] Cited `paper/reference.bib` entries were checked against DOI/Crossref,
-      OpenAlex, or local PDF title pages.
-- [ ] Conference `booktitle` fields use standard acronyms such as `IEEE ISCAS`,
-      `IEEE IFETC`, and `IEEE ESSDERC`, without year or `Proceedings of ...`
-      wording.
+- [ ] Cited `references.bib` / `paper/reference.bib` entries passed L1 metadata
+      verification against primary printed headers (`paper.md` / PDF page 1)
+      before DOI/Crossref/Siftra/OpenAlex index records (catching upstream OCR
+      truncations, wrong initials, dropped `Jr.` suffixes, or garbled compound
+      surnames).
+- [ ] Conference `booktitle` fields follow one file-consistent style aligned
+      with `ieee-venue-profiles` (compact acronyms or standard IEEE abbreviated
+      proceedings titles, without year or `Proceedings of the Nth ...` dumps).
 - [ ] Titles, authors, pages, volume, issue, year, and DOI match official records.
 - [ ] Journal names are consistent (full titles **or** abbreviations per
       `ieee-manuscript-bib/reference.md` §7); abbreviation is optional layout only.

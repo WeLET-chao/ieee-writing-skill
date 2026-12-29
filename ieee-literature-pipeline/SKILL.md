@@ -1,6 +1,6 @@
 ---
 name: ieee-literature-pipeline
-description: "Orchestrates IEEE literature search, PDF download, per-paper analysis, and optional corpus synthesis for this repository. Uses paper/literature/PAPERS.md and integrates with ieee-manuscript-bib and ieee-manuscript-prose. Use when building a reading list, downloading Xplore PDFs, analyzing prior art, or synthesizing related-work themes before writing the manuscript."
+description: "Orchestrates Siftra-First literature discovery, full-text materialization (research-analyze-paper), reverse-backfill from existing references.bib, and optional corpus synthesis for IEEE manuscript repos. Produces lightweight tracked papers/<slug>/{paper.md,analysis.md,provenance.json} + docs/PAPERS.md feeding L1/L2 verification in ieee-manuscript-bib and ieee-manuscript-final-review."
 disable-model-invocation: true
 ---
 
@@ -8,74 +8,85 @@ disable-model-invocation: true
 
 ## Paths
 
-Default layout (override root/subpaths for standalone manuscript repos):
+Default layout (override root/subpaths for standalone manuscript repos, e.g. `papers/<slug>/` + `docs/PAPERS.md` at repo root):
 
-| Path | Role |
-|------|------|
-| `paper/literature/PAPERS.md` | Literature index table |
-| `paper/literature/<slug>/paper.pdf` | Downloaded PDF |
-| `paper/literature/<slug>/analysis.md` | Structured digest |
-| `paper/references/<bibkey>.pdf` | Cited-entry PDFs for bib verification |
+| Path | Role | Git tracking |
+|------|------|--------------|
+| `docs/PAPERS.md` (or `paper/literature/PAPERS.md`) | Literature index table | Tracked |
+| `papers/<slug>/paper.md` | Verbatim / materialized full text | Tracked |
+| `papers/<slug>/analysis.md` | Structured 19-section digest (`--strict`) | Tracked |
+| `papers/<slug>/provenance.json` | Source backend, DOI/URL, version, validation metadata | Tracked |
+| `papers/<slug>/paper.pdf`, `figures/`, `tables/`, `audit_pages/` | Local PDF & Pass-0 binary caches | **Gitignored** |
+
+Add `papers/**/paper.pdf`, `papers/**/figures/`, `papers/**/tables/`, and `papers/**/audit_pages/` to `.gitignore` so manuscript repos stay lean while retaining full text and structured analyses for high-confidence agent cross-checking.
 
 Skill root (repo-local):
 
 ```bash
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-PAPERS_MD="$REPO_ROOT/paper/literature/PAPERS.md"
+PAPERS_MD="$REPO_ROOT/docs/PAPERS.md"
 ```
 
 See [PATH_MODE.md](../PATH_MODE.md) for symlink and consumer-embedded paths.
 
-## Sub-skills
+## Sub-skills & Backend Routing (Siftra-First + Fallback)
 
-| Step | Skill / Tool | Setup |
-|------|--------------|-------|
-| 1 Search | `ieee-literature-search` (IEEE Xplore API) **or** local indexed catalog MCP (e.g., `siftra-research`) | `bash "$REPO_ROOT/ieee-writing/ieee-literature-search/scripts/setup.sh"` (Xplore only) |
-| 2 Download | `paper-pdf-fetch` (unified: IEEE → Sci-Hub → scansci) or Siftra cached PDFs | `bash paper-pdf-fetch/scripts/setup.sh` |
-| 3 Analyze | `analyze-research-paper` | `bash "$REPO_ROOT/paper-pipeline/analyze-research-paper/scripts/setup.sh"` |
+| Step | Default (Siftra-First, zero GPU) | Fallback / Optional |
+|------|----------------------------------|---------------------|
+| 1 Search / Discovery | `siftra-research` MCP/HTTP (`capabilities` → `search_unified` / `search_papers` / `get_paper`) | `ieee-literature-search` (Xplore API / BibTeX import) |
+| 2 Full-text Acquisition | `siftra-research` cached full text (`read_content` exhausting `next_cursor`) → `ensure_resources(wait_seconds=0)` (zero-polling; pace batch ensures sequentially to avoid 503 contention) | `paper-pdf-fetch` / institutional PDF download for non-Siftra or paywalled sources |
+| 3 Analyze & Validate | `research-analyze-paper` (`materialize_siftra.py` stdlib-only, or PyMuPDF PDF-Fallback + `validate_analysis.py --strict`) | `paper-pipeline/analyze-research-paper` (optional GPU MinerU layout backend for complex scanned PDFs) |
 | 4 Synthesize | `ieee-literature-synthesize` | (uses repo `_corpus/`; no venv required for extract) |
 
-Copy `ieee-literature-search/scripts/api_keys.sh.example` → `api_keys.sh` before search.
+## Two Entry Modes
+
+1. **Forward Literature Discovery (pre-drafting):** Search (`siftra-research` / `ieee-literature-search`) → dedupe into `PAPERS.md` → materialize/analyze via `research-analyze-paper` → optionally synthesize via `ieee-literature-synthesize`.
+2. **Reverse-Backfill from Existing `references.bib` (pre-submission / revision):** Parse all cited BibTeX entries, deduplicate across manuscript repos by DOI / normalized title, and classify into 3 tiers:
+   - **Journal & conference papers (acquired):** Full `research-analyze-paper` (`paper.md`, `analysis.md`, `provenance.json`) passing `validate_analysis.py --strict`.
+   - **Non-paper references (books, technical manuals, standards, open-source PDKs/datasets):** Concise verified `paper.md` + `analysis.md` + `provenance.json` (`"source_backend": "non_paper_reference"`, `"strict_exempt": true`) grounded in official docs/local files.
+   - **Unavailable paywalled papers (fail-closed):** Record `"source_backend": "metadata_only_paywalled"`, `"full_text_available": false` with verified Crossref/OpenAlex bibliographic metadata only — never fabricate full-text claims, and flag as `FULLTEXT_UNAVAILABLE` for L2 review.
 
 ## Typical commands
 
 ```bash
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT"
-AGENT_SKILLS="${AGENT_SKILLS:-$REPO_ROOT}"
+ANALYZE="${RESEARCH_ANALYZE_PAPER:-$HOME/.cursor/skills/research-analyze-paper}"
 
-# Search → append rows to PAPERS.md (example)
+# Path A (Siftra-First, stdlib-only): materialize Siftra payload -> paper.md + provenance.json
+python3 "$ANALYZE/scripts/materialize_siftra.py" payload.json \
+  --out-dir "$REPO_ROOT/papers/<slug>"
+# After writing analysis.md + Pass 2/3 audits:
+python3 "$ANALYZE/scripts/validate_analysis.py" "$REPO_ROOT/papers/<slug>" --strict
+
+# Path B (PDF-Fallback): local paper.pdf -> paper.md + figures/tables + audit_manifest.json
+bash "$ANALYZE/scripts/analyze_paper_batch.sh" \
+  /path/to/paper.pdf "$REPO_ROOT/papers"
+
+# Index check across all materialized papers
+python3 "$ANALYZE/scripts/validate_analysis.py" "$REPO_ROOT/papers" --index
+
+# Optional: Xplore API search (if Siftra is unavailable)
+AGENT_SKILLS="${AGENT_SKILLS:-$REPO_ROOT}"
 SKILL="$(bash "$AGENT_SKILLS/ieee-writing/scripts/skill_root.sh" ieee-literature-search)"
 "$SKILL/scripts/run_python.sh" "$SKILL/scripts/search_ieee.py" \
   --query '("analog synthesis" AND CMOS AND topology)' \
   --start-year 2020 --max-records 20 --format markdown
 
-# Download pending PDFs into paper/literature/<slug>/
-SKILL=paper-pdf-fetch
-python3 "$SKILL/scripts/fetch_from_papers_md.py" \
-  --repo-root "$REPO_ROOT" \
-  --papers-md "$REPO_ROOT/paper/literature/PAPERS.md" \
-  --resume
-
-# Analyze one PDF
-SKILL="$REPO_ROOT/paper-pipeline/analyze-research-paper"
-bash "$SKILL/scripts/analyze_paper_batch.sh" \
-  "$REPO_ROOT/paper/literature/<slug>/paper.pdf" \
-  "$REPO_ROOT/paper/literature"
-
 # Corpus synthesis (after many analysis.md files exist)
 SKILL="$(bash "$AGENT_SKILLS/ieee-writing/scripts/skill_root.sh" ieee-literature-synthesize)"
-python3 "$SKILL/scripts/extract_corpus.py" "$REPO_ROOT/paper/literature"
+python3 "$SKILL/scripts/extract_corpus.py" "$REPO_ROOT/papers"
 ```
 
 ## Handoff to manuscript skills
 
-- New citations → add verified entries to `paper/reference.bib` (`ieee-manuscript-bib`)
+- L1 bibliography hygiene & L2 full-text `\cite{...}` claim cross-checking → `ieee-manuscript-bib` (`references_crosscheck_audit.md`)
 - Intro / related work → `ieee-manuscript-prose`
+- Pre-submission gate (Source-to-TeX + Ref-to-TeX) → `ieee-manuscript-final-review`
 - Figures from analyzed papers → do not `\includegraphics` vendor extracts; regenerate for claims
 
 ## Notes
 
-- Step 2 uses **`paper-pdf-fetch`** — single skill with auto-cascade backends and CSV/JSON/PAPERS.md inputs.
-- In this repository, canonical paths are `ieee-writing/` and `paper-pipeline/` under repo root.
-- Each skill's `scripts/setup.sh` creates a local `.venv` inside that skill folder (gitignored).
+- Prefer **`siftra-research` + `research-analyze-paper`** as the default zero-GPU pipeline; keep `paper-pdf-fetch` and GPU MinerU `analyze-research-paper` as explicit fallbacks.
+- Never loop-poll Siftra HTTP 202 queues; submit `ensure` with `wait_seconds=0`, pace batch requests sequentially, save `request_id` receipts, and report queue ETA transparently.
+- Keep `research-analyze-paper` as an external single-source-of-truth skill rather than duplicating its scripts inside `ieee-writing/`.

@@ -30,7 +30,7 @@ manuscript (root `main.tex` or `paper/*.tex`).
 | 0 | Venue contract | `ieee-venue-profiles` (page limit, structure, bib policy) |
 | 1 | Prose and claims | `ieee-manuscript-prose` (Claim Level, tone, punctuation) |
 | 2 | Figures and captions | `ieee-manuscript-figures` (1:1 vector Arial, plot/caption hygiene) |
-| 3 | Bibliography | `ieee-manuscript-bib` (authoritative metadata, zero BibTeX warnings) |
+| 3 | Bibliography & Citations | `ieee-manuscript-bib` (L1 authoritative metadata + L2 full-text `Ref-to-TeX` claim audit against `papers/`, zero BibTeX warnings) |
 | 4 | Layout and compile | `ieee-manuscript-layout` (typography, floats, build) |
 | 5 | Final gate | `ieee-manuscript-final-review` (PDF raster audit + full checklist) |
 
@@ -62,5 +62,5 @@ bash "$REVIEW/scripts/build_and_review.sh"
 
 ## Final deliverables
 
-- Updated `*.tex`, `.bib`, and `figures/` as needed (or `reviews/round_k/REVIEWS.md` in review-only mode)
+- Updated `*.tex`, `.bib`, `references_crosscheck_audit.md`, and `figures/` as needed (or `reviews/round_k/REVIEWS.md` in review-only mode)
 - Readiness summary: page count, build/linter warnings, top residual risks, next action
