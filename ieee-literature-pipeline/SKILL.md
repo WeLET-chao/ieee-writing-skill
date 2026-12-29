@@ -1,11 +1,14 @@
 ---
 name: ieee-literature-pipeline
 description: "Orchestrates IEEE literature search, PDF download, per-paper analysis, and optional corpus synthesis for this repository. Uses paper/literature/PAPERS.md and integrates with ieee-manuscript-bib and ieee-manuscript-prose. Use when building a reading list, downloading Xplore PDFs, analyzing prior art, or synthesizing related-work themes before writing the manuscript."
+disable-model-invocation: true
 ---
 
-# IEEE Literature Pipeline (this repo)
+# IEEE Literature Pipeline
 
-## Paths (project-specific)
+## Paths
+
+Default layout (override root/subpaths for standalone manuscript repos):
 
 | Path | Role |
 |------|------|
@@ -25,10 +28,10 @@ See [PATH_MODE.md](../PATH_MODE.md) for symlink and consumer-embedded paths.
 
 ## Sub-skills
 
-| Step | Skill | Setup |
-|------|-------|-------|
-| 1 Search | `ieee-literature-search` | `bash "$REPO_ROOT/ieee-writing/ieee-literature-search/scripts/setup.sh"` |
-| 2 Download | `paper-pdf-fetch` (unified: IEEE → Sci-Hub → scansci) | `bash paper-pdf-fetch/scripts/setup.sh` |
+| Step | Skill / Tool | Setup |
+|------|--------------|-------|
+| 1 Search | `ieee-literature-search` (IEEE Xplore API) **or** local indexed catalog MCP (e.g., `siftra-research`) | `bash "$REPO_ROOT/ieee-writing/ieee-literature-search/scripts/setup.sh"` (Xplore only) |
+| 2 Download | `paper-pdf-fetch` (unified: IEEE → Sci-Hub → scansci) or Siftra cached PDFs | `bash paper-pdf-fetch/scripts/setup.sh` |
 | 3 Analyze | `analyze-research-paper` | `bash "$REPO_ROOT/paper-pipeline/analyze-research-paper/scripts/setup.sh"` |
 | 4 Synthesize | `ieee-literature-synthesize` | (uses repo `_corpus/`; no venv required for extract) |
 
@@ -44,8 +47,8 @@ AGENT_SKILLS="${AGENT_SKILLS:-$REPO_ROOT}"
 # Search → append rows to PAPERS.md (example)
 SKILL="$(bash "$AGENT_SKILLS/ieee-writing/scripts/skill_root.sh" ieee-literature-search)"
 "$SKILL/scripts/run_python.sh" "$SKILL/scripts/search_ieee.py" \
-  --query '("flexible electronics" AND strain AND TFT)' \
-  --start-year 2018 --max-records 20 --format markdown
+  --query '("analog synthesis" AND CMOS AND topology)' \
+  --start-year 2020 --max-records 20 --format markdown
 
 # Download pending PDFs into paper/literature/<slug>/
 SKILL=paper-pdf-fetch

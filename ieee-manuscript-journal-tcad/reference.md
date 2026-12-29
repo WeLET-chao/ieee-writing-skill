@@ -10,29 +10,28 @@ Skill: `ieee-manuscript-journal-tcad`. Typography details remain in
 | Item | IEEE conference (avoid for TCAD) | IEEE TCAD journal (use) |
 |------|----------------------------------|-------------------------|
 | Document class | `\documentclass[conference]{IEEEtran}` | `\documentclass[journal,twoside]{IEEEtran}` |
-| Main file | `main.tex` monolith | `0_main_ieee_trans.tex` + numbered `\input{}` |
+| Main file | `main.tex` monolith (typical) | `main.tex` monolith **or** `0_main_ieee_trans.tex` + numbered `\input{}` |
 | Running header | none | `\markboth{IEEE TRANSACTIONS ON COMPUTER-AIDED DESIGN...}{Short title}` |
 | Copyright | optional | `\IEEEpubid{...}` + `\IEEEoverridecommandlockouts` |
 | Author block | short affiliation | `\thanks` with dates, funding, corresponding author |
 | Bibliography | sometimes 7pt compressed | normal `IEEEtran` size |
 | Biographies | none | `IEEEbiography` + `photos/` at end |
 
-### Required preamble packages (CAD papers)
+### Recommended preamble packages (CAD papers)
 
 ```latex
-\usepackage[mediumspace,mediumqspace,Gray,squaren]{SIunits}
-\usepackage[hang,center,tight]{subfigure}
-\usepackage{float}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{threeparttable}
 \usepackage{multirow}
 \usepackage{textcomp}
-\usepackage{textgreek}
 \usepackage{algorithm}
 \usepackage{algorithmic}
 ```
 
-Use `algorithmic` **or** `algpseudocode`, not both (command conflict on TeX Live 2026).
+Use `algorithmic` **or** `algpseudocode`, not both (command conflict on TeX Live 2026). Avoid deprecated `SIunits` and `subfigure` (prefer `textcomp` + `\text{\textmu m}` or `siunitx`, and `subfig` or composite vector panels); avoid `float` `[H]` pinning in two-column layouts.
 
 ### Document start
 
@@ -68,9 +67,9 @@ After the first intro figure in journal mode, `\IEEEpubidadjcol` may be needed t
 |-------|---------|
 | Setup / benchmark suite | Toolchain, runs, metrics, PDK — lets reviewers audit conditions |
 | Results summary | Consolidates numbers also shown in figures |
-| SOTA comparison (`table*`) | CAD capabilities vs cited baselines (fixed topology?, feedback loop?, sign-off scope?) |
+| SOTA comparison (`table*`) | CAD capabilities vs cited baselines, including recent (1--2 year) same-venue methods (fixed topology?, feedback loop?, sign-off scope?) |
 
-Use `booktabs`, `multirow`, footnotes `^a` for simulation-only or estimated rows.
+Use `booktabs`, `multirow`, footnotes `^a` for simulation-only or estimated rows. Separate measured simulation/signoff metrics from pre-layout or catalog estimates with explicit column prefixes (e.g., `Est.`) and table notes.
 
 ### Page budget
 
@@ -96,6 +95,9 @@ Generic rules for TCAD CAD papers:
   silicon or layout sign-off unless the paper provides that evidence.
 - If the paper uses terms such as “end-to-end” or “fully automated,” **define them once**
   in the abstract or introduction (what stages are in / out of scope).
+- **Motivation-to-evaluation scale consistency:** when the introduction motivates
+  hundred- or thousand-element designs, include a runtime/complexity scalability
+  sweep alongside representative small or medium benchmarks.
 - Use `ieee-manuscript-prose` for tone; avoid generic “flow” titles that understate
   or overstate the technical contribution.
 

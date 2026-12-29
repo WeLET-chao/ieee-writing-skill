@@ -38,8 +38,7 @@ Resolve paths: `scripts/skill_root.sh` — see [PATH_MODE.md](PATH_MODE.md).
 | Slug | Role |
 |------|------|
 | `ieee-manuscript-scoping` | `writing_plan.md`, figure plan, TeX scaffold |
-| `ieee-manuscript-journal-tcad` | TCAD journal split TeX bootstrap |
-| `ieee-manuscript-conference` | Short IEEE conference TeX bootstrap |
+| `ieee-manuscript-journal-tcad` | Optional split-file IEEE journal TeX bootstrap |
 | `ieee-manuscript-prose` | Claims, abstract, section prose |
 | `ieee-manuscript-figures` | Figure generation and captions |
 | `ieee-manuscript-layout` | Typography, floats, compile |
@@ -63,5 +62,6 @@ Resolve paths: `scripts/skill_root.sh` — see [PATH_MODE.md](PATH_MODE.md).
 | `ieee-latex-layout` | `ieee-manuscript-layout` |
 | `ieee-bib-hygiene` | `ieee-manuscript-bib` |
 | `ieee-tcad-journal-manuscript` | `ieee-manuscript-journal-tcad` |
+| `ieee-manuscript-conference` | Merged into `ieee-venue-profiles` + `ieee-manuscript-layout` |
 | `ieee-xplore-paper-pdf-downloader` | `paper-pdf-fetch` (external) |
 | `ieee-csv-paper-pdf-downloader` | `paper-pdf-fetch` (external) |

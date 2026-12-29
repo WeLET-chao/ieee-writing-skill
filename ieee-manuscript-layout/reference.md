@@ -1,116 +1,62 @@
 # IEEE LaTeX Typography and Layout
 
-Topic-agnostic rules for IEEE short papers. Skill: `ieee-manuscript-layout`.
+Topic-agnostic rules for IEEE conference and journal papers. Skill:
+`ieee-manuscript-layout`.
 
-For semicolon and dash prose rules, also apply
-`ieee-manuscript-prose/reference.md` §4.2.
+For semicolon, em-dash (`---`), and causal prose rules, see the single canonical
+source in `ieee-manuscript-prose/reference.md` §4.2–§4.3.
 
 ## 1. IEEE LaTeX Typography
 
-General typography rules:
+- Number–unit spacing: use `~` or `\,` (e.g., `5\,ns`, `0.5~mV`), never break a
+  value from its unit across lines.
+- Ranges and paired metrics: use en dashes `--` (e.g., `1--5`, `0.02--0.10\,s`,
+  `delay--power`).
+- Percentages: `45.9\%` (no space before `\%`).
+- Micro-units: load `\usepackage{textcomp}` and write upright `\text{\textmu m}`,
+  `\text{\textmu W}` rather than italic math `$\mu$`.
+- Notation: keep symbol definitions stable across abstract, text, figures, and
+  tables; expand acronyms on first body mention; strip all repository-local
+  paths and script names from submission prose.
 
-- Use `~` for number-unit spacing, e.g., `5~s`, `0.5~mV`.
-- Use `--` for ranges, e.g., `1--5`, `0.02--0.10~s`.
-- Write percentages as `45.9\%`, with no space before `\%`.
-- Keep notation stable across abstract, text, figures, and tables.
-- Expand acronyms on first body mention.
-- Avoid repository-local paths and script names in submission prose.
+## 2. Float, Table, and Layout Rules
 
-Punctuation rules:
+IEEE two-column layout is sensitive to float placement; blank gaps usually stem
+from over-constrained floats rather than prose length.
 
-- Avoid semicolons in body text and captions when a period or comma works.
-- Prefer two short sentences over one semicolon-chained sentence.
-- Use `while`, `whereas`, or `and` for contrast inside a single sentence when
-  needed.
-- See `ieee-manuscript-prose/reference.md` §4.2 for semicolon and em-dash rewrite patterns.
-- **Do not use** em dashes (`---`) in body, caption, abstract, or conclusion prose. Prefer commas, periods, or parentheses.
-- Allowed: hyphen compounds (`carry-bypass`), en dash ranges/names (`8--128`, `Kogge--Stone`), and comment rulers (`%-----`).
-- After a layout/prose pass, if any non-comment `---` remains, **report every hit to the user**.
-- Use hyphens for stacked modifiers and en-dashes for ranges or paired metrics
-  such as `area--delay`.
+- Avoid `[H]` pinning in two-column layouts; prefer `[!t]` for figures/tables.
+- Use `figure*` / `table*` only when full width is genuinely required, and avoid
+  stacking three or more floats onto one page.
+- Never fix page budget by falsifying or deleting required reference metadata.
+- Do not crush `\tabcolsep` below `~2.5 pt` just to silence `Overfull \hbox`
+  (wrap long cells into clean two-line `\tcell` / `p{...}` blocks instead).
 
-Micro-unit rules:
-
-```latex
-\usepackage{textcomp}
-```
-
-Prefer:
-
-```latex
-10~\text{\textmu m}
-\text{\textmu W}
-```
-
-over inconsistent mixtures of math-mode `$\mu$` and text units.
-
-## 2. Float and Layout Rules
-
-IEEE two-column layout is sensitive to float placement. A visually bad page is
-often caused by float constraints, not by bad prose.
-
-Important rules:
-
-- Avoid overusing `[H]`. It pins figures/tables in place and can create large
-  white holes in two-column papers.
-- Use `[!t]` for figures/tables that can reasonably move to the top of a page.
-- Use `figure*` only when a figure truly needs full page width.
-- Check whether a full-width figure belongs logically to the section where it
-  appears; otherwise it may float into an awkward page position.
-- Do not fix layout by editing reference metadata.
-- Do not shrink fonts below what the template reasonably supports unless the
-  venue explicitly allows it.
-
-For short IEEE papers, the practical workflow is:
-
-1. Compile the PDF.
-2. Render pages as images.
-3. Inspect for blank regions, overlaps, unreadable figures, and broken reading
-   order.
-4. Adjust float placement before cutting technical content.
-
-If the paper is at a hard page limit, prefer these fixes in order:
-
-1. Remove redundant prose.
-2. Merge repeated sentences.
-3. Remove weak references.
-4. Adjust float placement.
-5. Reduce figure width only if readability remains acceptable.
-6. As a last resort, reconsider whether the target page limit is realistic.
+If a manuscript exceeds its hard page limit, trim in order:
+1. Remove redundant prose (coordinate with `ieee-manuscript-prose`).
+2. Merge repeated sentences across sections.
+3. Trim weak uncited references (`ieee-manuscript-bib`).
+4. Rebalance float placement and order.
+5. Reduce figure height/width only while maintaining `>= 6 pt` rendered labels.
+6. Last resort: reassess venue page target.
 
 ### Short captions and `tablenotes`
 
-Keep `\caption{...}` short (object + metric family + comparison set). Move
-column definitions, measurement conditions, and claim-scope notes to
-`tablenotes` under `threeparttable` / `tabular`. Do not pack methodology into
-the caption paragraph.
-
-In `tablenotes`, use `\item` (not `\item[]`) so bullets render, put **one
-sentence per `\item`**, and define metrics with **symbols and equations** (e.g.,
-$\mathrm{Delay}=T_{\mathrm{clk}}-\mathrm{WNS}$ at $T_{\mathrm{clk}}=10~\mathrm{ns}$),
-not colloquial prose (“Delay is … with …”). Use **column names** in metric
-formulas (e.g., Power, Delay), not undefined symbols ($P$, $D$). Use `\times` for
-multiplication in metric formulas, not `\cdot`. Do not add meta claim-scope lines (e.g., “primary claim is versus X”); scope belongs in the
-body/abstract.
+Keep `\caption{...}` concise (object + metric family + scope). Place column
+definitions, operating conditions, and metric formulas inside
+`\begin{tablenotes}` under `threeparttable` (one sentence per `\item`, using
+column/symbol notation rather than colloquial prose; avoid meta claim-scope
+asides inside table notes).
 
 ## 3. Build Commands
 
-Useful commands (default paths for this repo):
+Use the auto-detecting build script (works for both root `main.tex` and
+`paper/*.tex`):
 
 ```bash
-cd paper
-latexmk -pdf 0_main_ieee_conference.tex
-pdfinfo 0_main_ieee_conference.pdf | rg '^Pages:'
+AGENT_SKILLS="${AGENT_SKILLS:-$(git rev-parse --show-toplevel)}"
+LAYOUT="$(bash "$AGENT_SKILLS/ieee-writing/scripts/skill_root.sh" ieee-manuscript-layout)"
+bash "$LAYOUT/scripts/build_paper.sh"
 ```
 
-Legacy manual sequence if `latexmk` is unavailable:
-
-```bash
-pdflatex -interaction=nonstopmode 0_main_ieee_conference.tex
-bibtex 0_main_ieee_conference
-pdflatex -interaction=nonstopmode 0_main_ieee_conference.tex
-pdflatex -interaction=nonstopmode 0_main_ieee_conference.tex
-```
-
-After a successful build, `paper/.latexmkrc` removes intermediate files by
-default and keeps the PDF.
+Override with `PAPER_DIR=. MAIN_TEX=main.tex` when needed. After a successful
+build, `.latexmkrc` cleans intermediate files automatically.

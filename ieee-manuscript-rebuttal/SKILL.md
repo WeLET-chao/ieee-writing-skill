@@ -1,6 +1,7 @@
 ---
 name: ieee-manuscript-rebuttal
-description: "Structures IEEE manuscript reviewer responses: point-by-point rebuttal letter (institutional DOCX/PDF with blue answers, varied thank-yous, standalone replies, revised quotes/figures), change log mapped to TeX diffs, sentence-level blue marked manuscript (tracked PDF), and resubmission checklist. Core principle: know what to say and what not to say. Answer every sub-ask in formal prose; positive scope framing; audit out internal meta notes (float-status asides, figure-styling inventories, ranking disclaimers). Lock claims to the tracked manuscript; cover-letter revision bullets OK, Authors’ Responses/AE openings stay short. Triage LLM polish drafts selectively. Sync quotes/screenshots to the current tracked PDF. Avoid em dashes as connectors. Use when drafting a response letter, revision plan, or blue track-changes PDF before resubmitting."
+description: "Structures IEEE post-review rebuttal deliverables: point-by-point response letter (DOCX/PDF with blue replies, standalone answers, synced quotes/figures), change log mapped to TeX diffs, sentence-level blue tracked PDF, and resubmission audit. Use when answering reviewer comments or building a tracked manuscript before resubmitting."
+disable-model-invocation: true
 ---
 
 # IEEE Manuscript Rebuttal

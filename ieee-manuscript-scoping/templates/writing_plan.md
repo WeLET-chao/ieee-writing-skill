@@ -58,7 +58,7 @@ Generated or refreshed by `ieee-manuscript-scoping`. Update as the manuscript ev
 
 ```bash
 # Simulation (if applicable):
-# strain-spice run --config configs/...
+# <project-cli> run --config configs/...
 
 # Paper figures (create paper/scripts/plot_*.py from ieee-manuscript-figures template, or copy from paper backup):
 # python paper/scripts/plot_<slug>_figures.py

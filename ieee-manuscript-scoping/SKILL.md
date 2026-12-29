@@ -1,6 +1,7 @@
 ---
 name: ieee-manuscript-scoping
 description: Analyzes a research repository (README, code, configs, literature digests) to produce a paper writing plan, figure or table asset plan, and IEEE LaTeX manuscript scaffold before drafting. Use when starting a paper from a repo, refreshing paper/writing_plan.md, or deciding what to simulate versus draw for figures. Runs user confirmation checkpoints for venue, narrative axis, and evidence boundaries.
+disable-model-invocation: true
 ---
 
 # IEEE Manuscript Scoping
@@ -26,11 +27,11 @@ When `ieee-venue-profiles` resolves to **`ieee-tcad-journal`**:
 - Record **narrative axis and evidence boundaries** in `writing_plan.md` (from scoping checkpoints — project-specific)
 - Page targets: first draft **~8**, typical TCAD **10–12** (see `ieee-manuscript-journal-tcad` reference §2)
 
-## Conference short-paper branch
+## Conference branch
 
-When `ieee-venue-profiles` resolves to **`ieee-conference-short`** (or similar short conference profile):
+When `ieee-venue-profiles` resolves to **`ieee-conference-short`** or **`ieee-conference-regular`**:
 
-- Bootstrap TeX via **`ieee-manuscript-conference`** → `ieee-manuscript-layout/scripts/init_paper_assets.sh --bootstrap-tex`
+- Bootstrap TeX via **`ieee-manuscript-layout`** (`init_paper_assets.sh --bootstrap-tex`)
 - Keep `main.tex` monolith; page budget from venue profile
 - Defer layout trim to `ieee-manuscript-layout` after prose/figures stabilize
 
@@ -74,7 +75,7 @@ Use **AskQuestion** or explicit chat before generating artifacts. Minimum topics
 |-------|-----|
 | **Venue & page limit** | Caps figure count and section depth |
 | **Primary narrative axis** | Repo may support multiple papers (tool vs physics vs case study) |
-| **Evidence boundary** | What metrics appear in body (e.g. ΔV_th only vs I_D curves) |
+| **Evidence boundary** | What metrics appear in body (e.g., schematic vs. post-layout signoff scope) |
 | **Figure/table budget** | Must-have vs optional; single- vs double-column |
 | **Literature slugs** | Which `analysis.md` files anchor intro gap vs bib only |
 | **Simulation defaults** | Which `configs/*.yaml` or scripts are canonical for Table I / Results |
@@ -123,11 +124,11 @@ Summary:
 | Inventory signal | Action |
 |------------------|--------|
 | `paper.scripts[]` lists `plot_*.py` | Set `repo_path` to that file; `status`: `exists` or `needs_run` |
-| Only `configs/` + package CLI (`strain-spice`, etc.) | `repo_path`: canonical config + CLI; `status`: `needs_run`; add handoff to create `paper/scripts/` |
+| Only `configs/` + package CLI | `repo_path`: canonical config + CLI; `status`: `needs_run`; add handoff to create figure script |
 | `source_type: concept_diagram` and no script | `status`: `needs_design`; handoff to `ieee-manuscript-figures` |
 | Plot script named in `tests/test_*figures*.py` but missing under `paper/scripts/` | Note in `notes`; offer to **copy from paper backup** or **scaffold new script** (user confirms) |
 
-Record intended commands in `writing_plan.md` §Simulation and reproduction as **placeholders** for `ieee-manuscript-figures` to implement. That skill may create `paper/scripts/` from `generate_figures.template.py`, copy from `paper-backup/scripts/` (user confirms), or wrap `strain-spice run` — see `ieee-manuscript-figures/SKILL.md` steps 1–8.
+Record intended commands in `writing_plan.md` §Simulation and reproduction as **placeholders** for `ieee-manuscript-figures` to implement. That skill may create `paper/scripts/` from `generate_figures.template.py` or wrap existing repo CLI entrypoints — see `ieee-manuscript-figures/SKILL.md` steps 1–8.
 
 ## Step 5 — Agent completes the scaffold
 
@@ -159,7 +160,7 @@ After figure paths are resolved:
 
 ## Common failures
 
-- **Skipping checkpoints** — agent picks wrong narrative (e.g. I_D plots when plan says ΔV_th only)
+- **Skipping checkpoints** — agent picks wrong narrative or out-of-scope metrics
 - **Empty literature** — intro gap invented; run `ieee-literature-pipeline` first or note in plan
 - **Overwriting good TeX** — use `--bootstrap-tex` without `--force-tex` on mature repos
 - **Repo paths in abstract** — scaffold uses placeholders; prose skill removes paths later

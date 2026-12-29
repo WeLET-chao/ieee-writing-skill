@@ -115,7 +115,7 @@ paper.scripts[] non-empty?
 | Pattern | Example |
 |---------|---------|
 | Plot script | `paper/scripts/plot_ifetc_figures.py` |
-| Config + CLI | `configs/bsim4_nmos_dynamic.yaml + strain-spice run --config ...` |
+| Config + CLI | `configs/benchmark.yaml + <project-cli> run --config ...` |
 | Package module | `src/strain_spice/report.py (export only; add paper/scripts wrapper)` |
 | Concept | `paper/scripts/plot_architecture.py (to create)` |
 
@@ -133,7 +133,7 @@ paper.scripts[] non-empty?
 # Figure reproduction (fill after resolution)
 python paper/scripts/plot_<slug>_figures.py
 # and/or
-strain-spice run --config configs/<canonical>.yaml
+<project-cli> run --config configs/<canonical>.yaml
 ```
 
 ### Handoff to `ieee-manuscript-figures` (mandatory for all plotting)
@@ -142,9 +142,9 @@ strain-spice run --config configs/<canonical>.yaml
 
 Invoke `@ieee-manuscript-figures` with:
 
-- `paper/figure_asset_plan.json`
-- `paper/writing_plan.md`
-- `paper/0_main_ieee_conference.tex` (or project main TeX)
+- `figure_asset_plan.json`
+- `writing_plan.md`
+- `main.tex` (or project main TeX)
 
 That skill owns:
 

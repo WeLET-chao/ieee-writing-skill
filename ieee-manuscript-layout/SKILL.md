@@ -1,6 +1,7 @@
 ---
 name: ieee-manuscript-layout
 description: "Fixes IEEE LaTeX typography, float placement, and page-limit layout for circuit, device, modeling, EDA, and measurement manuscripts: number-unit spacing, ranges, textcomp micro-units, semicolon/dash hygiene, float specifiers, and ordered page-reduction steps. Use when the PDF is over page limit, has float holes, or needs IEEEtran typesetting cleanup."
+disable-model-invocation: true
 ---
 
 # IEEE LaTeX Layout and Typography
@@ -25,22 +26,18 @@ layout work — defaults in this skill assume short conference unless overridden
 
 ## Inputs
 
-- `paper/0_main_ieee_conference.tex` and includes
-- `paper/.latexmkrc` (intermediate cleanup)
-- Target page count from user or venue (this repo: 2-page IFETC conference)
+- Main TeX (`main.tex`, `paper/main.tex`, or `0_main_*.tex`) and includes
+- `.latexmkrc` (intermediate cleanup)
+- Target page count from `ieee-venue-profiles` or user
 
 ## Typography pass (§1)
 
-- Number–unit: `5~s`, `0.5~mV`
-- Ranges: `1--5`, `0.02--0.10~s` (en dash)
-- Percentages: `45.9\%` (no space before `\%`)
-- Micro-units: `\usepackage{textcomp}` and `\text{\textmu m}`, `\text{\textmu W}`
-- Notation consistent across abstract, text, figures, tables
-- Acronyms expanded on first body mention
-- No repo-local paths in submission prose
-- **Do not use** em dashes (`---`) in body/caption/abstract prose; rewrite with commas, periods, or parentheses (`ieee-manuscript-prose/reference.md` §4.2). Hyphens (`carry-bypass`) and en dashes (`8--128`, `Kogge--Stone`) remain allowed.
-- If any body `---` remains after the pass, **report each occurrence to the user** (do not silently leave them).
-- Avoid semicolon chains (`ieee-manuscript-prose/reference.md` §4.2)
+- Follow `ieee-manuscript-layout/reference.md` §1 (number–unit spacing, en-dash
+  ranges `--`, percentages `\%`, upright `\text{\textmu m}` / `\text{\textmu W}`,
+  acronym expansion, zero repo-local paths).
+- Apply semicolon and em-dash (`---`) hygiene from the single canonical source
+  in `ieee-manuscript-prose/reference.md` §4.2 (report any remaining non-comment
+  body `---` to the user).
 
 ## Float pass (§2)
 

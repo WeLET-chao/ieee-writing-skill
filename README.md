@@ -20,7 +20,7 @@ IEEE-style manuscript workflows: literature → scoping → drafting → revisio
 ┌─ Drafting (Phase B) ─────────────────────────────────────────────┐
 │ ieee-venue-profiles                                                │
 │   → ieee-manuscript-scoping                                        │
-│   → ieee-manuscript-journal-tcad  OR  ieee-manuscript-conference   │
+│   → ieee-manuscript-layout (monolithic) OR ieee-manuscript-journal-tcad (split) │
 │   → ieee-manuscript-prose / figures / layout / bib                 │
 └────────────────────────────────────────────────────────────────────┘
                               ↓
@@ -47,8 +47,7 @@ External skills: `paper-pdf-fetch`, `analyze-research-paper` (see PATH_MODE.md).
 | Skill | Role |
 |-------|------|
 | `ieee-manuscript-scoping` | Writing plan + figure plan + scaffold |
-| `ieee-manuscript-journal-tcad` | TCAD journal TeX bootstrap |
-| `ieee-manuscript-conference` | Short conference TeX bootstrap |
+| `ieee-manuscript-journal-tcad` | Split-file IEEE journal TeX bootstrap (optional) |
 | `ieee-manuscript-prose` | Prose and claims |
 | `ieee-manuscript-figures` | Figures and captions |
 | `ieee-manuscript-layout` | Layout, compile, page trim |
@@ -74,7 +73,7 @@ ieee-literature-pipeline
 New manuscript:
 
 ```bash
-ieee-venue-profiles → ieee-manuscript-scoping → ieee-manuscript-conference  # or journal-tcad
+ieee-venue-profiles → ieee-manuscript-scoping → ieee-manuscript-layout  # or journal-tcad for split TeX
 ```
 
 Revision:

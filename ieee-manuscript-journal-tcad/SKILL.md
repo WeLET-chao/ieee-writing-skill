@@ -1,6 +1,7 @@
 ---
 name: ieee-manuscript-journal-tcad
 description: "Bootstraps and drafts IEEE TCAD-style journal manuscripts for CAD/EDA papers: journal IEEEtran split TeX, figure/table conventions, section narrative rhythm, BibTeX, and paper/ folder layout. Use when targeting IEEE TCAD, migrating from IEEE conference to journal format, or structuring simulation-in-the-loop / design-automation journal papers (not short conference drafts). Independent of any specific consumer repo folder."
+disable-model-invocation: true
 ---
 
 # IEEE TCAD Journal Manuscript
@@ -76,7 +77,7 @@ TCAD journal pass:
 - Use `\documentclass[journal,twoside]{IEEEtran}` — **not** `conference`
 - Main file: `0_main_ieee_trans.tex`; body via `\input{1_abstract_v1.tex}` …
 - Include `\markboth`, `\IEEEpubid`, `\bstctlcite`, full author `\thanks`
-- Preamble: `SIunits`, `algorithm`+`algorithmic`, `threeparttable`, `multirow`, `textcomp`, `textgreek` — see `templates/0_main_ieee_trans.tex`
+- Preamble: `amsmath`, `amssymb`, `booktabs`, `threeparttable`, `multirow`, `textcomp`, `algorithm`+`algorithmic` — see `reference.md` §1
 - **Do not** use conference 7pt bibliography shrink hack
 
 Details: [reference.md](reference.md) §1
