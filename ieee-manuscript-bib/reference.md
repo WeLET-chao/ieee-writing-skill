@@ -31,7 +31,9 @@ Avoid relying on Wikipedia, unsourced web pages, or bare GitHub links in a
 submission draft unless they are temporary placeholders.
 
 Citation placement should make the role of each reference clear. Do not make
-one citation support unrelated claims.
+one citation support unrelated claims. Cite the original paper for every core
+algorithm or quality metric used in the method, and verify prior-work mechanism
+descriptions against the original paper rather than secondary summaries.
 
 ## 2. Verify Metadata Against Authoritative Sources
 
@@ -40,7 +42,12 @@ least one authoritative source:
 
 1. DOI / Crossref record,
 2. OpenAlex or publisher page,
-3. local PDF first page in `paper/references/` when available.
+3. local PDF first page in `paper/references/` when available,
+4. verified indexed literature catalogs (e.g., Siftra) when available.
+
+Verify the full identity tuple (`DOI` -> `title`, `first author`, `venue`,
+`year`): a resolvable DOI can still point to a different paper than the cited
+title or author, so never rely on DOI reachability alone.
 
 Do not rewrite titles, author names, pages, volume, issue, year, or conference
 names from memory, from another agent's summary, or to make entries look more
@@ -62,6 +69,11 @@ Common errors to catch:
 
 - wrong first-author given name,
 - placeholder pages such as `1-1` or `1-14` for published journal articles,
+- IEEE Early Access placeholders (`volume = {PP}`, `number = {99}`,
+  `pages = {1--1}`) left uncleaned instead of omitting them and adding
+  `note = {Early Access}`,
+- non-ASCII curly quotes or raw accented characters copied from publisher
+  exports that break `pdflatex`/`bibtex`,
 - missing `volume` or `issue`,
 - conference `booktitle` copied from Crossref as `Proceedings of the Nth ...`,
 - title capitalization or hyphenation drift,
@@ -135,7 +147,9 @@ Author lists must match the official record, including:
 
 - given-name spelling,
 - missing `and` between authors,
-- consistent brace protection for surnames, e.g., `Yongfu {Li}`.
+- consistent brace protection for surnames, e.g., `Yongfu {Li}`,
+- full author lists with no hardcoded `and others` (let
+  `IEEEexample:BSTcontrol` handle truncation uniformly).
 
 Year should reflect the official publication record. If the BibTeX key says
 `Lou_2024_TFT` but the journal issue is dated 2025, keep the key if needed for
@@ -210,19 +224,15 @@ abbreviations, e.g. `Analog Integrated Circuits and Signal Processing`.
 
 ## 8. Bibliography Maintenance Workflow
 
-Recommended workflow for this repository:
+Recommended workflow:
 
-1. collect PDFs into `paper/references/` using the BibTeX key as filename,
-2. verify cited entries in `paper/reference.bib`,
-3. compile from `paper/` with:
+1. collect reference PDFs into `references/` (or `paper/references/`) using the BibTeX key as filename,
+2. verify cited entries in `references.bib` (or `paper/reference.bib`),
+3. build with `ieee-manuscript-layout/scripts/build_paper.sh` (auto-detects root `main.tex` or `paper/*.tex`),
+4. inspect the rendered references in the PDF and confirm zero warnings in the
+   `.blg` log (when batch-adding entries, validate the full `.bib` against
+   `IEEEtran.bst` in a clean BibTeX pass),
+5. let `.latexmkrc` remove intermediate files after a successful build.
 
-```bash
-cd paper
-latexmk -pdf 0_main_ieee_conference.tex
-```
-
-4. inspect the rendered references in the PDF,
-5. let `paper/.latexmkrc` remove intermediate files after a successful build.
-
-If a reference is cited in `paper/0_main_ieee_conference.tex`, treat it as
-high priority for full metadata verification even if a PDF is not yet available.
+Every reference cited in the manuscript TeX files is high priority for full
+metadata verification even if a local PDF is not yet available.

@@ -1,7 +1,7 @@
 # Prose and Claims Revision Rules
 
 Topic-agnostic rules for circuit, device, modeling, EDA, and measurement IEEE
-short papers. Skill: `ieee-manuscript-prose`.
+conference and journal papers. Skill: `ieee-manuscript-prose`.
 
 ## 1. Core Writing Principle
 
@@ -41,15 +41,32 @@ them with lower-level content. Check each item in a claim slot:
 
 - **Expert test:** if a domain expert already knows it (e.g., documented tool
   behavior), it is background or method. Present it as the basis for the
-  finding it supports, not as a contribution.
+  finding it supports, not as a contribution. When an ablation shows a
+  component ties the baseline on the primary metric, do not bundle it with
+  primary-metric gains; attribute it explicitly to the dimension it actually
+  improves (e.g., robustness, runtime, legality, diversity) or frame it
+  honestly as an empirical trade-off/boundary finding (distinguishing
+  statistically significant effects from directional trends), and avoid
+  claiming unverified components as validated contributions in a final draft.
 - **So-what test:** state what the reader can now know or do. A procedure or a
   bare number is not a claim until its consequence is stated.
 - **Number placement:** numbers that prove rigor (tolerances, vector counts,
-  zero DRC violations) belong in setup and table notes. Claim slots carry only
-  numbers that are the result.
-- **Consistency:** a claim keeps the same wording and numbers across abstract,
-  contributions, body, conclusion, and submission documents (cover letter,
-  author and corresponding-author details).
+  verbose operating-condition strings, data-cleaning counts) belong in setup
+  and table notes; claim slots carry result numbers and only concise scale
+  anchors that define a claim's weight (e.g., evaluated technology count or
+  signoff scope). Section/subsection headings and table titles likewise name
+  concepts or physical dimensions rather than sample counts, corner counts,
+  port ranges, internal experiment IDs, or totals already shown in the table.
+- **Consistency:** a claim keeps the same wording, numbers, qualitative
+  protocol/regime labels (e.g., cold-start vs.\ warm-start, regime
+  sub-indices), and underlying experimental scope (e.g., characterization grid,
+  sample denominator, verified technology count) across abstract,
+  contributions, tables, body, conclusion, and submission documents (cover
+  letter, author and corresponding-author details). Never splice different
+  variants' best metrics (e.g., Variant~A's primary gain, Variant~B's
+  secondary metric, and an all-arm aggregate count) under a single subject in a
+  headline sentence; attribute each metric explicitly to its exact
+  configuration.
 
 Avoid unsupported universal wording:
 
@@ -66,6 +83,11 @@ paper demonstrates a model wrapper, distinguish model capability from extracted
 device physics.
 
 ## 3. Abstract, Introduction, and Conclusion
+
+After major multi-round evidence backfills (new ablation tables, added
+technologies, or scope decoupling), re-encapsulate the Abstract,
+Contributions, and Conclusion together as a synchronized claim layer rather
+than appending new clauses onto legacy sentences.
 
 ### Abstract
 
@@ -109,9 +131,12 @@ The conclusion should do more than repeat the abstract. It should summarize:
 - the forward outlook it supports (scope is already stated in the body; do not
   restate it as a disclaimer).
 
-For short papers, one compact paragraph is acceptable, but it should still
-include a forward-looking design or methodology implication when supported by
-the evidence.
+For short conference papers, one compact paragraph is acceptable, but it should
+still include a forward-looking design or methodology implication when supported
+by the evidence. For full-length journal papers (e.g., IEEE Transactions), a
+short objective discussion of demonstrated scope boundaries or method tradeoffs
+is also appropriate alongside the forward look (distinct from apologetic
+disclaimers).
 
 ## 4. Methodology Wording
 
@@ -231,7 +256,7 @@ Prefer:
 ... parallel-prefix baselines remain faster.
 ```
 
-### 4.0d Future Work (not speculative outlook)
+### 4.0d Future Work and Objective Limitations (not speculative outlook)
 
 Conclusions may add **one** short future-work sentence when follow-on
 verification is planned (e.g., other nodes, corners, or workloads). Do **not**
@@ -252,10 +277,11 @@ Pattern: planned verification / extension → not an open-ended prediction about
 unmeasured PPA. Keep mechanism arguments in Results; do not re-argue them in
 the future-work line.
 
-Domain-specific physical evidence (e.g., OpenROAD wirelength for adder
-interconnect claims) lives in repo skills such as
-`idea-adders/.cursor/skills/adder-idea-pipeline` and
-`manuscript-eval-improvement`, not here.
+For full-length journal papers (e.g., IEEE Transactions), a brief objective
+paragraph in Discussion or Conclusion stating concrete method boundaries,
+physical tradeoffs, or counterexamples supported by the evaluation is
+acceptable. State what holds, where a tradeoff begins, and how it was verified;
+do not turn this into apology-style disclaimers or lists of unattempted work.
 
 ### 4.0e Equation Cross-References (General)
 
@@ -278,7 +304,11 @@ explicit.
 ```
 
 Use `In (n)` / `In (n)--(m)` at the start of the sentence (or clause) and state
-the meaning immediately after the reference.
+the meaning immediately after the reference. Every numbered equation should be
+referenced at least once in the body; avoid overloading the same mathematical
+symbol with two meanings in adjacent expressions; and add explicit `\label`
+tags to subsections instead of hardcoding letter suffixes such as
+`\ref{sec:results}B` (which drops the hyphen in `IEEEtran`).
 
 ### 4.0f Reader Load (General)
 
@@ -296,9 +326,16 @@ Write for a reviewer who has never seen the project.
 - **One comparison per sentence:** numbers in one sentence must belong to that
   comparison. Full metric sets belong in tables. Prose cites the comparison that
   carries the claim (see §4.0b for relative deltas).
-- **Setup facts once:** state tools, versions, constraints, loads, stimulus, and
-  wrappers once in the methodology, then refer back instead of repeating them in
-  results, captions, and the conclusion.
+- **Setup facts once (with long-paper regime anchors):** state full tools,
+  versions, constraints, loads, stimulus, and wrappers once in the methodology,
+  then refer back instead of repeating them in results, captions, and the
+  conclusion. In long multi-section or multi-regime journal manuscripts,
+  restating brief key condition anchors inline (e.g., target supply, corner, or
+  slew rate) when switching to a different experimental regime is acceptable so
+  reviewers do not have to flip back to setup tables.
+- **Pre-modifier stacking:** when a noun phrase accumulates more than two or
+  three hyphenated pre-modifiers, rewrite it using post-modifying prepositional
+  or participial phrases to reduce reader load.
 - **Internal process vs. audit findings:** omit transient errors in the authors'
   own tooling. Defects found by auditing shared artifacts (e.g. mislabeled or
   duplicate baselines in a public library) are methodology: report them and how
@@ -487,7 +524,7 @@ Vary the sentence pattern across the paragraph:
   emphasizes ... to highlight ...`
 - evaluation setup without `For the evaluation`: `A BSIM4 NMOS reference setup
   is evaluated using the parameters summarized in Table~I`
-- consequence: `These results indicate that ... so the profile library is used
+- consequence: `These results indicate that ..., motivating the profile library
   as ...`
 
 Useful opener families:
@@ -499,7 +536,7 @@ Useful opener families:
 | support tools | `... is emitted as ... to support ngspice and Spectre flows` |
 | focus a case study | `... emphasizes ... to highlight ...` |
 | expose a limitation | `... are chosen to expose the structural limitation of ...` |
-| visual contrast | `To provide a direct visual contrast with ..., Fig.~3 plots ...` |
+| visual contrast | `To provide a direct visual contrast with ..., Fig.~3 shows ...` |
 | survey behavior | `To reveal ..., Fig.~2 surveys ...` |
 
 Prefer active focus statements over stiff disclaimers:
@@ -526,7 +563,7 @@ For comparison, Fig.~3 shows ...
 A BSIM4 NMOS reference setup is evaluated using the parameters summarized in
 Table~I.
 To provide a direct visual contrast with the single-valued quasi-static map,
-Fig.~3 plots $\Delta V_{\mathrm{th}}$ against $\epsilon_S$ ...
+Fig.~3 shows $\Delta V_{\mathrm{th}}$ as a function of $\epsilon_S$ ...
 ```
 
 Guardrails for short IEEE papers:

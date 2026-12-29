@@ -1,6 +1,7 @@
 # Visual PDF Review and Final Checklist
 
-Topic-agnostic rules for IEEE short papers. Skill: `ieee-manuscript-final-review`.
+Topic-agnostic rules for IEEE conference and journal papers. Skill:
+`ieee-manuscript-final-review`.
 
 ## 1. Visual and PDF Review
 
@@ -20,38 +21,54 @@ Check:
 - whether references spill unexpectedly,
 - whether float order is acceptable for the paper length.
 
-Useful commands:
+Compile and rasterize pages via the auto-detecting scripts (works for root
+`main.tex` or `paper/*.tex`):
 
 ```bash
-cd paper
-latexmk -pdf 0_main_ieee_conference.tex
-pdfinfo 0_main_ieee_conference.pdf | rg '^Pages:'
-pdftoppm -png -r 180 0_main_ieee_conference.pdf /tmp/page
+AGENT_SKILLS="${AGENT_SKILLS:-$(git rev-parse --show-toplevel)}"
+REVIEW="$(bash "$AGENT_SKILLS/ieee-writing/scripts/skill_root.sh" ieee-manuscript-final-review)"
+bash "$REVIEW/scripts/build_and_review.sh"
+pdfinfo main.pdf | grep -E '^Pages:'
+pdffonts main.pdf
 ```
-
-Legacy manual sequence if `latexmk` is unavailable:
-
-```bash
-pdflatex -interaction=nonstopmode 0_main_ieee_conference.tex
-bibtex 0_main_ieee_conference
-pdflatex -interaction=nonstopmode 0_main_ieee_conference.tex
-pdflatex -interaction=nonstopmode 0_main_ieee_conference.tex
-```
-
-After a successful build, `paper/.latexmkrc` removes intermediate files by
-default and keeps the PDF.
 
 Do not rely only on LaTeX exit status. A PDF can compile successfully and still
-have poor layout.
+have float holes, label collisions, or unintended fallback fonts.
 
 ## 2. Final Revision Checklist
 
 - [ ] Abstract claims appear in the results section.
 - [ ] Introduction citations are grouped by purpose.
 - [ ] Contribution statements are specific and evidence-backed.
+- [ ] Top-level claim-slot audit (Abstract, Contributions, Conclusion) re-run
+      after the final evidence backfill (`ieee-manuscript-prose/reference.md`
+      §2 `Claim Level`): passes Expert, So-what, Number-placement, and
+      Consistency tests; no cross-variant headline metric splicing under one
+      subject; any component tied on the primary metric is attributed
+      explicitly to its actual benefit/trade-off dimension (distinguishing
+      significant gains from directional trends) rather than bundled with
+      primary-metric gains, with no unverified module claimed as validated;
+      identical qualitative protocol/regime labels and technology counts across
+      Abstract, tables, body, and Conclusion.
 - [ ] Each figure has readable axes, units, legends, and caption.
+- [ ] Cross-figure typography audit: all figures share one consistent font
+      family without unintended fallback fonts (`pdffonts`), vector figures are
+      included near `1:1` physical width without severe scaling distortion, and
+      post-scale labels follow the 3-tier hierarchy (`8 / 7 / 6 pt`, floor
+      `>= 5.5 pt`, titles not exceeding `8 pt` captions).
 - [ ] Each table has units, precision consistency, and provenance when needed.
-- [ ] Claims are bounded to demonstrated evidence.
+- [ ] Table rows are arithmetically self-consistent across columns (evaluated
+      $n \le$ subtotal $\le$ total, percentage deltas match exact $k/n$, and
+      reported CI widths agree with row denominators).
+- [ ] Source-to-TeX data audit: every table and abstract headline number matches
+      the underlying result artifact (JSON/CSV/log) in field semantics (measured
+      vs. estimated), evaluation grid/setup, denominator, and sub-item breakdown
+      sums.
+- [ ] Small-sample statistical tests (e.g., $n \le 10$) use exact permutation
+      or exact tests rather than unlabeled asymptotic normal $p$-values.
+- [ ] Claims are bounded to demonstrated evidence; on multi-round revisions,
+      claims and numbers were verified directly in the updated `.tex` source
+      and underlying data rather than relying solely on a response memo.
 - [ ] Figure-discussion prose follows `ieee-manuscript-prose/reference.md` §4.1
       (`shows`/`presents`, no informal `plots ... so ...` chains).
 - [ ] Body text and captions avoid semicolon-chained sentences

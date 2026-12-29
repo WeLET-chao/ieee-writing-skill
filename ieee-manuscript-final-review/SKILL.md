@@ -1,6 +1,7 @@
 ---
 name: ieee-manuscript-final-review
 description: "Runs pre-submission final review for IEEE manuscripts on circuit, device, modeling, EDA, and measurement topics: compile PDF, visual page inspection, final checklist, unresolved references, and P0/P1 blocker summary. Use when asking if a paper is submission-ready or before uploading to a conference portal."
+disable-model-invocation: true
 ---
 
 # IEEE Manuscript Final Review
@@ -16,9 +17,9 @@ pass. Topic-agnostic.
 
 ## Inputs
 
-- `paper/0_main_ieee_conference.tex`
-- `paper/reference.bib`
-- `paper/figures/`
+- Main TeX (`main.tex`, `paper/main.tex`, or `0_main_*.tex`)
+- Bibliography (`references.bib` or `paper/reference.bib`)
+- Final figures (`figures/` or `paper/figures/`)
 - Target page count (user-specified; default 2 for this repo's IFETC draft)
 
 ## Execution workflow

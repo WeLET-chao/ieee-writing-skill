@@ -1,6 +1,7 @@
 ---
 name: ieee-manuscript-bib
 description: "Verifies and cleans IEEE bibliography entries for circuit, device, modeling, EDA, and measurement papers: DOI/Crossref/PDF metadata checks, conference booktitle acronyms, optional journal abbreviation for layout, author/year/page consistency, and duplicate key removal. Use when editing reference.bib, fixing citations, or preparing submission-ready bibliographies."
+disable-model-invocation: true
 ---
 
 # IEEE Manuscript Bibliography
@@ -28,8 +29,10 @@ To fetch literature PDFs before verification, use **`ieee-literature-pipeline`**
 ## Execution workflow
 
 1. **List cited keys** — Only verify and edit entries that appear in `\cite{...}`.
-2. **Authoritative check (§2)** — For each cited entry, confirm against DOI /
-   Crossref, OpenAlex, or PDF title page. Do not invent metadata from memory.
+2. **Authoritative check (§2)** — For each cited entry, confirm the full
+   `DOI`–`title`–`first author`–`venue` tuple against DOI / Crossref, OpenAlex,
+   verified indexed catalogs (e.g., Siftra), or PDF title page. Do not invent
+   metadata from memory or trust DOI reachability alone.
 3. **Fields to verify** — `title`, `author`, `journal` or `booktitle`, `year`,
    `volume`, `number`, `pages`, `month`, `doi`.
 4. **Title rules (§3)** — Preserve official publisher casing and hyphenation;
@@ -37,8 +40,9 @@ To fetch literature PDFs before verification, use **`ieee-literature-pipeline`**
    page (journals).
 5. **Conference booktitle (§4)** — Use acronyms only, e.g. `{IEEE IFETC}`,
    `{IEEE ISCAS}`, `{IEEE ESSDERC}`; no year, no `Proceedings of ...`.
-6. **Author/year/pages (§5)** — Fix placeholder pages (`1-14`, `1-1`); brace
-   surnames (`Yongfu {Li}`); `year` matches published record even if key differs.
+6. **Author/year/pages (§5)** — Fix placeholder pages (`1-14`, `1-1`); list all
+   authors without `and others`; brace surnames (`Yongfu {Li}`); `year` matches
+   published record even if key differs.
 7. **DOI and duplicates (§6)** — Add `doi` when available; sync duplicate keys;
    strip exporter noise (`keywords`, `ISSN`) unless needed.
 8. **Journal names (§7)** — Full official titles are fine. Abbreviate only as an

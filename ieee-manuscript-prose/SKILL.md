@@ -1,6 +1,7 @@
 ---
 name: ieee-manuscript-prose
-description: "Applies IEEE short-paper prose revision rules for circuit, device, modeling, EDA, and measurement manuscripts: claim scope, problem-mechanism-evidence chain, abstract/intro/conclusion alignment, objective methodology wording, semicolon avoidance, causal phrasing, and results tone. Use when polishing IEEE LaTeX text, revising abstract/introduction/conclusion, or improving figure-discussion paragraphs in paper/*.tex."
+description: "Applies IEEE manuscript prose revision rules for circuit, device, modeling, EDA, and measurement conference and journal papers: claim scope, problem-mechanism-evidence chain, abstract/intro/conclusion alignment, objective methodology wording, semicolon avoidance, causal phrasing, and results tone. Use when polishing IEEE LaTeX text, revising abstract/introduction/conclusion, or improving figure-discussion paragraphs in *.tex files."
+disable-model-invocation: true
 ---
 
 # IEEE Manuscript Prose Revision
@@ -12,16 +13,17 @@ Read `reference.md` in this folder (local §1–§5). Section numbers are
 
 ## Purpose
 
-Revise manuscript **prose** so claims, structure, and tone meet IEEE short-paper
-expectations. Topic-agnostic: circuits, devices, models, EDA flows, measurements.
+Revise manuscript **prose** so claims, structure, and tone meet IEEE conference
+and journal expectations. Topic-agnostic: circuits, devices, models, EDA flows,
+measurements.
 
 ## Inputs
 
-Required (defaults for this repo; override when user specifies paths):
+Required (override with user-specified paths):
 
-- `paper/0_main_ieee_conference.tex` (or user-provided `*.tex`)
+- Main TeX entry file (e.g., `main.tex` or `paper/0_main_ieee_*.tex`)
 - Supporting sections/includes referenced by the main file
-- **Venue profile:** `ieee-venue-profiles` → apply `skills.ieee-manuscript-prose.overrides` (abstract style, narrative focus, run-in heads)
+- **Venue profile (optional):** if `ieee-venue-profiles` is active, apply `skills.ieee-manuscript-prose.overrides` (abstract style, narrative focus, run-in heads)
 
 Recommended:
 
@@ -55,15 +57,22 @@ Recommended:
    sentence; do not pair the same fact as both `%` and `×`.
 5d. **Apply §4.0c caption formality** — Captions describe the figure/table; move
    “later confirmed in Table …” / “as expected …” process talk to the body.
-5e. **Apply §4.0d future work** — At most one concrete next-step sentence
-   (continue verification / extend evaluation); ban speculative “whether X widens”
-   / “may favor at advanced nodes” / multi-paragraph unmeasured 7 nm claims.
+5e. **Apply §4.0d future work & limitations** — Keep future work to at most one
+   concrete next-step sentence (continue verification / extend evaluation); ban
+   speculative “whether X widens” / “may favor at advanced nodes” / unmeasured
+   scaling predictions. For journal papers (e.g., IEEE Transactions), a brief
+   objective paragraph stating evidence-backed scope boundaries or design
+   tradeoffs in Discussion/Conclusion is acceptable (distinct from defensive
+   disclaimers).
 5f. **Apply §4.0e equation references** — Use `In (\ref{...})` / `In
    (\ref{...})--(m)`; do not write `Eq.` / `Eqs.` before equation numbers.
 5g. **Apply §4.0f reader load** — Expand acronyms at first use (always for
    coined design names), match quoted precision to measurement resolution, keep
-   one comparison per sentence, state setup facts once, and report audit findings
-   on shared artifacts while omitting transient tooling errors.
+   one comparison per sentence, state full setup details once (in long
+   multi-regime journal papers, brief inline condition anchors such as supply,
+   corner, or slew rate may be restated when switching regimes across
+   sections), and report audit findings on shared artifacts while omitting
+   transient tooling errors.
 6. **Apply §4.1 results tone** — Prefer `shows`/`presents`/`exhibits`/`indicating`;
    avoid informal `plots ... so ...` chains.
 7. **Apply §4.2 punctuation** — Split semicolon-chained sentences; prefer periods,
@@ -83,7 +92,7 @@ Recommended:
 
 | Path | Purpose |
 |------|---------|
-| `scripts/scan_prose_patterns.sh` | Quick `rg` for `;`, `plots`, stiff `For`/`To` patterns |
+| `scripts/scan_prose_patterns.sh` | Quick `rg` for non-math `;`, body `---`, informal figure verbs, and stiff openers (accepts file/dir args) |
 
 ## Default behavior
 
