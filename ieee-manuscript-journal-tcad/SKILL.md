@@ -105,7 +105,7 @@ Default section map for CAD automation:
 | `4_results_v1.tex` | Experimental setup, results with `\textbf{Block:}` subheads |
 | `5_conclusion_v1.tex` | Conclusion and Discussion + Limitations |
 
-Narrative rules: abstract numbers = body = tables; one-sentence-per-line `%` breaks optional; repeat headline metrics in intro and conclusion.
+Narrative rules: keep numbers consistent across abstract, body, and tables using tiered granularity (`ieee-manuscript-prose/reference.md` §3)—do not copy-paste identical supporting breakdowns verbatim across abstract, contributions, and conclusion.
 
 Details: [reference.md](reference.md) §3
 

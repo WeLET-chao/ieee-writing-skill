@@ -129,21 +129,27 @@ For `threeparttable` `tablenotes` formatting, see
 
 ## 3. Caption Rules
 
-Captions should be concise and takeaway-oriented: state what is plotted, under
-what scope/operating condition, and the main visual message.
+Captions should be concise, scannable, and non-redundant with both the artwork
+and the body prose:
 
-Avoid captions that restate full equations, duplicate methodology paragraphs,
-make claims invisible in the figure, or omit critical qualifiers (e.g., whether a
-plotted ratio is nominal or median across corners, or whether a frontier is
-projected from another objective).
+- **Length target**: `1–2` short sentences (`~12–20` words for single-panel
+  figures; `<= 35` words total for multi-panel figures).
+- **What to include**: what is shown and any essential operating condition or
+  statistical qualifier (`nominal` vs. `median`, `projected frontier`) not
+  already visible inside the artwork.
+- **What to omit**:
+  - text, metrics, or panel subtitles already printed inside the figure (e.g.,
+    cell areas, run counts, or full `(a)/(b)` panel headers drawn below each
+    subplot);
+  - full equations, methodology paragraphs, or claims invisible in the figure.
 
 Example pattern:
 
 ```latex
 \caption{Cross-node standard-cell migration and discrete drive-policy ablation.
-(a)~Nominal pass-rate distribution across 37 PDKs. (b)~Four-PDK pass rates
-under uniform, fixed-ratio, and role-aware discrete sizing.}
+(a)~Nominal pass rates by technology cohort. (b)~Four-PDK pass rates under
+uniform, fixed-ratio, and role-aware sizing.}
 ```
 
 Then use the body text (`ieee-manuscript-prose/reference.md` §4.1) to explain the
-mechanism and engineering implication.
+mechanism, full counts, and engineering implication.

@@ -89,6 +89,24 @@ technologies, or scope decoupling), re-encapsulate the Abstract,
 Contributions, and Conclusion together as a synchronized claim layer rather
 than appending new clauses onto legacy sentences.
 
+### Tiered De-Duplication Across Claim Slots
+
+Consistency means matching claims and scope—**not** copy-pasting the same
+parenthetical number breakdown across Abstract, Contributions, Body, and
+Conclusion:
+
+- **Abstract** (`<= 250` words for IEEE journals; `<= 200` for conferences):
+  problem, core mechanism, and headline outcomes only—omit full technology/node
+  enumerations and verbose operating-condition lists.
+- **Contributions**: technical mechanisms and their causal effect sizes or
+  reader consequences—do not recite the same supporting sub-counts verbatim
+  from the Abstract.
+- **Body and Tables**: the single authoritative home for full denominators,
+  confidence intervals, node lists, and experimental settings.
+- **Conclusion**: mechanism-level synthesis, enabled capability, and bounded
+  outlook—retain at most 1–2 top-level quantitative anchors rather than
+  replaying the full metric list from the Abstract and Results.
+
 ### Abstract
 
 The abstract should mirror the actual results section.
@@ -234,6 +252,20 @@ Rules of thumb:
   on the same baseline.
 - Do not append incidental scaling percentages (e.g., `+37.9\%` when width
   doubles) unless that percentage is the claim under discussion.
+- **Omit self-evident percentages after trivial small-integer ratios** in
+  running prose (write `9/10`, `4/5`, or `5/5`, not `9/10 (90.0%)` or
+  `5/5 (100.0%)`; tables may still report percentages in a dedicated column).
+- **Parenthetical restraint**: never use parentheses `(...)` as a dumping
+  ground to avoid breaking up long sentences (especially after removing
+  semicolons or em-dashes). Break multi-clause explanations (`>= 15` words)
+  into standalone sentences rather than embedding 20–40-word parenthetical
+  asides; keep substantive prose parentheticals sparse (typically fewer than
+  one per 50 words).
+- **Zero internal pipeline or collection artifacts**: never expose local
+  data-collection or script states (e.g., `source-PDF-gated`, `uncached PDF`,
+  `raw payload`, internal scraper status codes) in manuscript prose; state the
+  scientific inclusion/exclusion criterion directly (e.g., *"excluding
+  publications lacking legible transistor-level schematics"*).
 
 ### 4.0c Caption Formality (General)
 

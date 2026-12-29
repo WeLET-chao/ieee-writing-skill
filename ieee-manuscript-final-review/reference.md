@@ -77,6 +77,12 @@ have float holes, label collisions, or unintended fallback fonts.
 - [ ] Claims are bounded to demonstrated evidence; on multi-round revisions,
       claims and numbers were verified directly in the updated `.tex` source
       and underlying data rather than relying solely on a response memo.
+- [ ] Prose restraint & caption conciseness: no long parenthetical asides
+      (`>= 15` words) or dense `(...)` clutter, no self-evident small-fraction
+      percentages (`9/10 (90.0%)`), no internal data-pipeline/collection terms
+      (`source-PDF-gated`, `uncached`), figure captions concise (`<= 35` words
+      multi-panel without duplicating printed panel subtitles), and tiered
+      de-duplication across Abstract, Contributions, Body, and Conclusion.
 - [ ] Figure-discussion prose follows `ieee-manuscript-prose/reference.md` §4.1
       (`shows`/`presents`, no informal `plots ... so ...` chains).
 - [ ] Body text and captions avoid semicolon-chained sentences
