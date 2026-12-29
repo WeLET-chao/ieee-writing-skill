@@ -1,6 +1,7 @@
 ---
 name: ieee-venue-profiles
 description: "Resolves venue-specific manuscript contracts for IEEE conferences and journals across five pillars: LaTeX template, figures/layout, structure/narrative, BibTeX, and project layout. Loads JSON profiles (TCAD, short conference, TCAS-I). Use when the target venue changes or before scoping, drafting, or revision — not only for per-skill layout tweaks."
+disable-model-invocation: true
 ---
 
 # IEEE Venue Profiles
@@ -55,21 +56,24 @@ python3 "$VENUE/scripts/resolve_venue_profile.py" ieee-tcad-journal
 
 | `profile_id` | Venue |
 |--------------|-------|
-| `ieee-tcad-journal` | IEEE TCAD |
-| `ieee-conference-short` | ~2-page IEEE conference |
-| `ieee-tcas-i-journal` | IEEE TCAS-I |
+| `ieee-tcad-journal` | IEEE TCAD (10–12 pp., CAD/EDA journal) |
+| `ieee-tcas-i-journal` | IEEE TCAS-I (10–14 pp., Circuits & Systems) |
+| `ieee-tvlsi-journal` | IEEE TVLSI (10–14 pp., VLSI systems/implementation) |
+| `ieee-jssc-journal` | IEEE JSSC (10–14 pp., Solid-State Circuits) |
+| `ieee-conference-regular` | 4–6 page IEEE conferences (DAC, ICCAD, DATE, ISCAS, CICC) |
+| `ieee-conference-short` | ~2-page short IEEE conferences |
 
-Copy `profiles/_template.json` for new venues.
+To add a new venue, copy `profiles/_template.json`—do **not** create a new per-venue skill.
 
 ## Pillar → skill mapping (execution only)
 
 | Pillar | Typical skills |
 |--------|----------------|
-| LaTeX template | `ieee-manuscript-journal-tcad` or `ieee-manuscript-layout` |
+| LaTeX template | `ieee-manuscript-layout` (monolithic) or `ieee-manuscript-journal-tcad` (optional split TeX) |
 | Figures and layout | `ieee-manuscript-figures`, `ieee-manuscript-layout` |
-| Structure and narrative | `ieee-manuscript-journal-tcad`, `ieee-manuscript-prose` |
+| Structure and narrative | `ieee-manuscript-prose` |
 | BibTeX | `ieee-manuscript-bib` |
-| Project layout | `ieee-manuscript-journal-tcad`, `ieee-manuscript-scoping` |
+| Project layout | `ieee-manuscript-scoping`, `ieee-manuscript-layout` |
 
 ## Maintenance
 

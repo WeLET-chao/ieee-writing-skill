@@ -1,0 +1,161 @@
+{
+  "profile_id": "ieee-tvlsi-journal",
+  "schema_version": "2",
+  "venue_name": "IEEE Transactions on Very Large Scale Integration (VLSI) Systems",
+  "aliases": ["TVLSI", "IEEE TVLSI", "IEEE Trans. VLSI"],
+
+  "latex_template": {
+    "documentclass": "journal,twoside",
+    "main_tex": "main.tex",
+    "section_inputs": [],
+    "template_skill": "ieee-manuscript-layout",
+    "front_matter": {
+      "markboth": {
+        "required": true,
+        "journal_line": "IEEE TRANSACTIONS ON VERY LARGE SCALE INTEGRATION (VLSI) SYSTEMS",
+        "short_title": "Author et al.: Short Title"
+      },
+      "ieee_pubid": false,
+      "ieee_overridecommandlockouts": false,
+      "bstctlcite": true,
+      "author_thanks": "full_submission_blocks",
+      "ieee_biography": "at_acceptance"
+    },
+    "preamble": {
+      "packages_required": [
+        "amsmath",
+        "amssymb",
+        "graphicx",
+        "cite",
+        "booktabs",
+        "threeparttable",
+        "multirow",
+        "textcomp"
+      ],
+      "packages_optional": ["algorithm", "algorithmic"],
+      "package_conflicts": [
+        "Do not load algpseudocode together with algorithmic",
+        "Avoid deprecated SIunits and subfigure packages"
+      ]
+    },
+    "bibliography_in_main": {
+      "style": "IEEEtran",
+      "files": ["./IEEEabrv", "./references"],
+      "compact_font_hack": false
+    },
+    "notes": [
+      "Monolithic main.tex (via init_paper_assets.sh --bootstrap-tex --journal) or split TeX both supported."
+    ]
+  },
+
+  "figures_and_layout": {
+    "page": {
+      "typical_min": 10,
+      "typical_max": 14,
+      "hard_limit": 14,
+      "expand_if_below": 8,
+      "when_over_limit": "trim_prose_and_rebalance_floats",
+      "when_under_typical": "add_post_layout_or_system_level_verification"
+    },
+    "floats": {
+      "default_specifier": "[!t]",
+      "textfloatsep_tight": false,
+      "avoid_float_H": true
+    },
+    "figures": {
+      "architecture_flow": {
+        "environment": "figure*",
+        "width": "\\textwidth",
+        "medium": "vector_preferred",
+        "label_convention": "fig:arch"
+      },
+      "data_plots": {
+        "environment": "figure",
+        "width": "\\columnwidth",
+        "types_preferred": [
+          "system_architecture",
+          "transistor_schematic",
+          "layout_or_die_photo",
+          "post_layout_transient",
+          "pvt_mc_yield"
+        ]
+      },
+      "minimum_count": 7
+    },
+    "tables": {
+      "setup": { "environment": "table", "required": true },
+      "results_summary": { "environment": "table*", "required": true },
+      "sota_comparison": { "environment": "table*", "required": true },
+      "minimum_count": 2
+    },
+    "algorithms": {
+      "minimum_count": 0,
+      "environment": "algorithm"
+    },
+    "notes": [
+      "TVLSI emphasizes VLSI implementation realism: post-layout RC PEX, PVT/MC robustness, silicon/system-level integration, and area/power/delay trade-offs."
+    ]
+  },
+
+  "structure_and_narrative": {
+    "sections": [
+      { "file": "main.tex", "contains": ["abstract", "introduction", "architecture_and_circuit", "implementation_and_layout", "results_and_comparison", "conclusion"] }
+    ],
+    "abstract": {
+      "sentence_count": [6, 10],
+      "word_limit": 250,
+      "metric_sync": true
+    },
+    "introduction": {
+      "contributions_format": "3_to_4_bullets",
+      "related_work_placement": "intro_taxonomy_or_sec_II"
+    },
+    "results": {
+      "post_layout_or_silicon_required": true,
+      "sota_fom_table_required": true
+    }
+  },
+
+  "bibliography": {
+    "bst_control": true,
+    "target_count": [30, 55],
+    "journal_abbreviations": "IEEEabrv_consistent",
+    "trim_policy": {
+      "never_falsify_metadata": true,
+      "never_shrink_bib_font_for_pages": true
+    }
+  },
+
+  "project_layout": {
+    "root_variable": "PAPER_DIR",
+    "default_root_name": ".",
+    "active_profile_file": "venue_profile.json",
+    "required_paths": ["main.tex", "figures/", "references.bib", ".latexmkrc"],
+    "optional_paths": ["scripts/", "reviews/", "out/"],
+    "init": {
+      "script": "ieee-manuscript-layout/scripts/init_paper_assets.sh",
+      "bootstrap_flag": "--bootstrap-tex --journal"
+    },
+    "build": {
+      "script": "ieee-manuscript-layout/scripts/build_paper.sh",
+      "main_tex": "main.tex"
+    },
+    "scoping_outputs": ["writing_plan.md", "figure_asset_plan.json"]
+  },
+
+  "checklist": [
+    "latex: journal,twoside 10--14 pages with markboth",
+    "figures: 1:1 Arial vector plots, verified schematics, and layout/GDS renders",
+    "tables: SOTA comparison distinguishing measured silicon vs. post-layout simulation",
+    "narrative: Claim Level test passed on Abstract, Contributions, Conclusion",
+    "bib: zero BibTeX warnings, verified DOIs"
+  ],
+
+  "execution_skills": {
+    "latex_template": ["ieee-manuscript-layout"],
+    "figures_and_layout": ["ieee-manuscript-figures", "ieee-manuscript-layout"],
+    "structure_and_narrative": ["ieee-manuscript-prose"],
+    "bibliography": ["ieee-manuscript-bib"],
+    "project_layout": ["ieee-manuscript-scoping", "ieee-manuscript-layout"]
+  }
+}

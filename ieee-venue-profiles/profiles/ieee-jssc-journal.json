@@ -1,0 +1,163 @@
+{
+  "profile_id": "ieee-jssc-journal",
+  "schema_version": "2",
+  "venue_name": "IEEE Journal of Solid-State Circuits",
+  "aliases": ["JSSC", "IEEE JSSC", "IEEE J. Solid-State Circuits"],
+
+  "latex_template": {
+    "documentclass": "journal,twoside",
+    "main_tex": "main.tex",
+    "section_inputs": [],
+    "template_skill": "ieee-manuscript-layout",
+    "front_matter": {
+      "markboth": {
+        "required": true,
+        "journal_line": "IEEE JOURNAL OF SOLID-STATE CIRCUITS",
+        "short_title": "Author et al.: Short Title"
+      },
+      "ieee_pubid": false,
+      "ieee_overridecommandlockouts": false,
+      "bstctlcite": true,
+      "author_thanks": "full_submission_blocks",
+      "ieee_biography": "at_acceptance"
+    },
+    "preamble": {
+      "packages_required": [
+        "amsmath",
+        "amssymb",
+        "graphicx",
+        "cite",
+        "booktabs",
+        "threeparttable",
+        "multirow",
+        "textcomp"
+      ],
+      "packages_optional": ["subfig"],
+      "package_conflicts": [
+        "Avoid deprecated SIunits and subfigure packages"
+      ]
+    },
+    "bibliography_in_main": {
+      "style": "IEEEtran",
+      "files": ["./IEEEabrv", "./references"],
+      "compact_font_hack": false
+    },
+    "notes": [
+      "Silicon measurements, die micrograph, and measured waveforms are expected for regular JSSC submissions."
+    ]
+  },
+
+  "figures_and_layout": {
+    "page": {
+      "typical_min": 10,
+      "typical_max": 14,
+      "hard_limit": 14,
+      "expand_if_below": 8,
+      "when_over_limit": "trim_prose_not_measurement_evidence",
+      "when_under_typical": "add_circuit_analysis_and_measured_characterization"
+    },
+    "floats": {
+      "default_specifier": "[!t]",
+      "textfloatsep_tight": false,
+      "avoid_float_H": true
+    },
+    "figures": {
+      "architecture_flow": {
+        "environment": "figure*",
+        "width": "\\textwidth",
+        "medium": "vector_preferred",
+        "label_convention": "fig:system_arch"
+      },
+      "data_plots": {
+        "environment": "figure",
+        "width": "\\columnwidth",
+        "types_preferred": [
+          "transistor_schematic",
+          "timing_diagram",
+          "die_micrograph",
+          "measured_waveforms",
+          "measured_efficiency_or_fom_sweep",
+          "chip_to_chip_distribution"
+        ]
+      },
+      "minimum_count": 10
+    },
+    "tables": {
+      "sota_comparison": {
+        "environment": "table*",
+        "required": true,
+        "compare_against": "prior_silicon_publications"
+      },
+      "minimum_count": 1
+    },
+    "algorithms": {
+      "minimum_count": 0,
+      "environment": null
+    },
+    "notes": [
+      "Distinguish measured silicon results from simulated curves explicitly on every plot and table row."
+    ]
+  },
+
+  "structure_and_narrative": {
+    "sections": [
+      { "file": "main.tex", "contains": ["abstract", "introduction", "architecture", "circuit_implementation", "measurement_results", "conclusion"] }
+    ],
+    "abstract": {
+      "sentence_count": [6, 9],
+      "word_limit": 250,
+      "metric_sync": true
+    },
+    "introduction": {
+      "contributions_format": "concise_prose_or_3_bullets",
+      "related_work_placement": "integrated_in_intro"
+    },
+    "results": {
+      "silicon_measurement_required": true,
+      "die_photo_required": true
+    }
+  },
+
+  "bibliography": {
+    "bst_control": true,
+    "target_count": [25, 45],
+    "journal_abbreviations": "IEEEabrv_consistent",
+    "trim_policy": {
+      "never_falsify_metadata": true,
+      "never_shrink_bib_font_for_pages": true
+    }
+  },
+
+  "project_layout": {
+    "root_variable": "PAPER_DIR",
+    "default_root_name": ".",
+    "active_profile_file": "venue_profile.json",
+    "required_paths": ["main.tex", "figures/", "references.bib", ".latexmkrc"],
+    "optional_paths": ["scripts/", "reviews/", "out/"],
+    "init": {
+      "script": "ieee-manuscript-layout/scripts/init_paper_assets.sh",
+      "bootstrap_flag": "--bootstrap-tex --journal"
+    },
+    "build": {
+      "script": "ieee-manuscript-layout/scripts/build_paper.sh",
+      "main_tex": "main.tex"
+    },
+    "scoping_outputs": ["writing_plan.md", "figure_asset_plan.json"]
+  },
+
+  "checklist": [
+    "latex: journal,twoside 10--14 pages with markboth",
+    "figures: Razavi/IEEE-grade schematics, die photo, measured vs. simulated plots",
+    "tables: SOTA silicon comparison table with explicit FoM formulas",
+    "narrative: Claim Level test passed on Abstract, Introduction, Conclusion",
+    "bib: zero BibTeX warnings, verified DOIs"
+  ],
+
+  "execution_skills": {
+    "latex_template": ["ieee-manuscript-layout"],
+    "figures_and_layout": ["ieee-manuscript-figures", "ieee-manuscript-layout"],
+    "structure_and_narrative": ["ieee-manuscript-prose"],
+    "bibliography": ["ieee-manuscript-bib"],
+    "project_layout": ["ieee-manuscript-scoping", "ieee-manuscript-layout"]
+  }
+}

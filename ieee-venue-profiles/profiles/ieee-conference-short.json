@@ -25,7 +25,7 @@
         "cite",
         "booktabs"
       ],
-      "packages_optional": ["subfigure", "textcomp"],
+      "packages_optional": ["subfig", "textcomp"],
       "package_conflicts": []
     },
     "bibliography_in_main": {
@@ -199,6 +199,6 @@
     "figures_and_layout": ["ieee-manuscript-figures", "ieee-manuscript-layout"],
     "structure_and_narrative": ["ieee-manuscript-prose"],
     "bibliography": ["ieee-manuscript-bib"],
-    "project_layout": ["ieee-manuscript-scoping", "ieee-manuscript-conference", "ieee-manuscript-layout"]
+    "project_layout": ["ieee-manuscript-scoping", "ieee-manuscript-layout"]
   }
 }

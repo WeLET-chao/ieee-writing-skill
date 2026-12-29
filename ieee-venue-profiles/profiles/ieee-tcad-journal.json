@@ -29,35 +29,30 @@
     },
     "preamble": {
       "packages_required": [
-        "times",
-        "SIunits",
         "amsmath",
-        "amsfonts",
+        "amssymb",
         "bm",
-        "subfigure",
-        "float",
         "graphicx",
         "cite",
-        "hyphenat",
         "booktabs",
         "threeparttable",
         "multirow",
         "textcomp",
-        "textgreek",
         "algorithm",
         "algorithmic"
       ],
       "package_conflicts": [
-        "Do not load algpseudocode together with algorithmic (TeX Live 2026)"
+        "Do not load algpseudocode together with algorithmic (TeX Live 2026)",
+        "Avoid deprecated SIunits and subfigure packages; use textcomp/siunitx and composite vector panels or subfig"
       ]
     },
     "bibliography_in_main": {
       "style": "IEEEtran",
-      "files": ["./IEEEabrv", "./reference"],
+      "files": ["./IEEEabrv", "./references"],
       "compact_font_hack": false
     },
     "notes": [
-      "Use split main + section inputs, not monolithic conference main.tex.",
+      "Monolithic main.tex or split 0_main_ieee_trans.tex + section inputs are both valid.",
       "After first intro figure, IEEEpubidadjcol may be needed for pub-id column."
     ]
   },
@@ -85,7 +80,7 @@
       },
       "data_plots": {
         "environment": "figure",
-        "width": "9cm",
+        "width": "\\columnwidth",
         "plot_style_skill": "ieee-manuscript-figures"
       },
       "minimum_count": 6

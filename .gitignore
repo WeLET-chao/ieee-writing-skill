@@ -3,3 +3,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
+
+# Calibration literature PDFs and download logs (keep metadata/PAPERS.md only)
+ieee-venue-profiles/calibration/literature/**/*.pdf
+ieee-venue-profiles/calibration/*.log

@@ -29,20 +29,20 @@
     },
     "preamble": {
       "packages_required": [
-        "times",
-        "SIunits",
         "amsmath",
-        "amsfonts",
+        "amssymb",
         "graphicx",
         "cite",
         "booktabs",
         "threeparttable",
         "multirow",
-        "textcomp",
-        "textgreek"
+        "textcomp"
       ],
       "packages_optional": ["algorithm", "algorithmic"],
-      "package_conflicts": ["Do not load algpseudocode together with algorithmic"]
+      "package_conflicts": [
+        "Do not load algpseudocode together with algorithmic",
+        "Avoid deprecated SIunits and subfigure packages"
+      ]
     },
     "bibliography_in_main": {
       "style": "IEEEtran",
@@ -77,7 +77,7 @@
       },
       "data_plots": {
         "environment": "figure",
-        "width": "9cm",
+        "width": "\\columnwidth",
         "types_preferred": [
           "transient",
           "PSRR",

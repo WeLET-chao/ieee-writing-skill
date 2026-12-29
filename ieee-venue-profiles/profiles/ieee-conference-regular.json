@@ -1,0 +1,150 @@
+{
+  "profile_id": "ieee-conference-regular",
+  "schema_version": "2",
+  "venue_name": "IEEE Regular EDA / Circuits Conference (4--6 Pages: DAC, ICCAD, DATE, ISCAS, CICC, ASP-DAC)",
+  "aliases": ["DAC", "ICCAD", "DATE", "ISCAS", "CICC", "ASP-DAC", "IEEE Conference Regular"],
+
+  "latex_template": {
+    "documentclass": "conference",
+    "main_tex": "main.tex",
+    "section_inputs": [],
+    "template_skill": "ieee-manuscript-layout",
+    "front_matter": {
+      "markboth": { "required": false },
+      "ieee_pubid": false,
+      "ieee_overridecommandlockouts": false,
+      "bstctlcite": true,
+      "author_thanks": "short_affiliation_only",
+      "ieee_biography": "none"
+    },
+    "preamble": {
+      "packages_required": [
+        "amsmath",
+        "amssymb",
+        "graphicx",
+        "cite",
+        "booktabs",
+        "threeparttable",
+        "textcomp"
+      ],
+      "packages_optional": ["algorithm", "algorithmic", "multirow"],
+      "package_conflicts": [
+        "Do not load algpseudocode together with algorithmic",
+        "Check venue-specific ACM vs IEEE class override (DAC/ICCAD use sigconf when required by CFP)"
+      ]
+    },
+    "bibliography_in_main": {
+      "style": "IEEEtran",
+      "files": ["./IEEEabrv", "./references"],
+      "compact_font_hack": false
+    },
+    "notes": [
+      "Monolithic main.tex; check CFP whether references count toward the 4--6 page limit."
+    ]
+  },
+
+  "figures_and_layout": {
+    "page": {
+      "typical_min": 4,
+      "typical_max": 6,
+      "hard_limit": 6,
+      "expand_if_below": 4,
+      "when_over_limit": "trim_prose_then_floats_never_shrink_below_6pt_labels",
+      "when_under_typical": "add_ablation_or_setup_table"
+    },
+    "floats": {
+      "default_specifier": "[!t]",
+      "textfloatsep_tight": true,
+      "avoid_float_H": true
+    },
+    "figures": {
+      "architecture_flow": {
+        "environment": "figure*",
+        "width": "\\textwidth",
+        "medium": "vector_preferred",
+        "label_convention": "fig:overview"
+      },
+      "data_plots": {
+        "environment": "figure",
+        "width": "\\columnwidth",
+        "plot_style_skill": "ieee-manuscript-figures"
+      },
+      "minimum_count": 4
+    },
+    "tables": {
+      "setup": { "environment": "table", "required": false },
+      "results_summary": { "environment": "table*", "required": true },
+      "sota_comparison": { "environment": "table*", "required": true },
+      "minimum_count": 2
+    },
+    "algorithms": {
+      "minimum_count": 0,
+      "environment": "algorithm"
+    },
+    "notes": [
+      "Use 1:1 Arial vector figures (8/7/6 pt); avoid stacking >2 floats on one page."
+    ]
+  },
+
+  "structure_and_narrative": {
+    "sections": [
+      { "file": "main.tex", "contains": ["abstract", "introduction", "method", "experiments", "conclusion"] }
+    ],
+    "abstract": {
+      "sentence_count": [5, 8],
+      "word_limit": 200,
+      "metric_sync": true
+    },
+    "introduction": {
+      "contributions_format": "3_to_4_bullets",
+      "related_work_placement": "inline_in_intro_or_brief_sec_II"
+    },
+    "results": {
+      "ablation_required": true,
+      "statistical_rigor": "multi_seed_or_corner_coverage"
+    }
+  },
+
+  "bibliography": {
+    "bst_control": true,
+    "target_count": [20, 35],
+    "journal_abbreviations": "IEEEabrv_consistent",
+    "trim_policy": {
+      "never_falsify_metadata": true,
+      "never_shrink_bib_font_for_pages": true
+    }
+  },
+
+  "project_layout": {
+    "root_variable": "PAPER_DIR",
+    "default_root_name": ".",
+    "active_profile_file": "venue_profile.json",
+    "required_paths": ["main.tex", "figures/", "references.bib", ".latexmkrc"],
+    "optional_paths": ["scripts/", "reviews/", "out/"],
+    "init": {
+      "script": "ieee-manuscript-layout/scripts/init_paper_assets.sh",
+      "bootstrap_flag": "--bootstrap-tex"
+    },
+    "build": {
+      "script": "ieee-manuscript-layout/scripts/build_paper.sh",
+      "main_tex": "main.tex"
+    },
+    "scoping_outputs": ["writing_plan.md", "figure_asset_plan.json"]
+  },
+
+  "checklist": [
+    "latex: conference main.tex within 4--6 page CFP limit",
+    "figures: 1:1 Arial vector plots (8/7/6 pt)",
+    "tables: SOTA comparison + main ablation/results table",
+    "narrative: Claim Level test passed on Abstract, Contributions, Conclusion",
+    "bib: zero BibTeX warnings, verified DOIs"
+  ],
+
+  "execution_skills": {
+    "latex_template": ["ieee-manuscript-layout"],
+    "figures_and_layout": ["ieee-manuscript-figures", "ieee-manuscript-layout"],
+    "structure_and_narrative": ["ieee-manuscript-prose"],
+    "bibliography": ["ieee-manuscript-bib"],
+    "project_layout": ["ieee-manuscript-scoping", "ieee-manuscript-layout"]
+  }
+}
