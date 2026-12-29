@@ -1,6 +1,7 @@
 ---
 name: ieee-manuscript-figures
 description: "Revises IEEE manuscript figures and captions for circuit, device, modeling, EDA, and measurement papers: claim-aligned plot types, axis/legend hygiene, caption takeaways, final figure paths under paper/figures/, and results discussion linked to plots. Use when editing figure scripts, regenerating plots, writing captions, or fixing figure-to-text mismatches."
+disable-model-invocation: true
 ---
 
 # IEEE Manuscript Figures and Captions
@@ -17,8 +18,8 @@ takeaway. Works with Python/Matlab/plot scripts or static assets.
 
 ## Inputs
 
-- Manuscript: `paper/0_main_ieee_conference.tex` (or user path)
-- Figure sources: `paper/figures/`, `paper/scripts/`, or user-specified plot code
+- Manuscript: `main.tex` (or `paper/main.tex` / `0_main_*.tex`)
+- Figure sources: `figures/`, `scripts/`, or `paper/figures/` / `paper/scripts/`
 - Config/data driving plots (YAML, CSV, simulation exports)
 - **Venue profile:** `ieee-venue-profiles` → `min_figures`, `min_tables`, column span, concept diagram medium
 

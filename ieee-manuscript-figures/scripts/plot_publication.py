@@ -1,34 +1,11 @@
-"""Shared Matplotlib publication style for IEEE two-column paper figures.
+"""Shared Matplotlib publication style for IEEE conference and journal figures.
 
-All ``ideaX/scripts/*`` plotting entrypoints should import from this module so
-font sizes, dpi, palette, and grids stay consistent across ideas.
+All manuscript figure scripts should import from this module so font family,
+1:1 physical dimensions, three-tier font sizes (8 / 7 / 6 pt), line weights,
+and semantic colors stay consistent across figures.
 
-Normative references:
-
-- ``.cursor/skills/ieee-manuscript-figures/reference.md`` §1 (figure rules)
-- ``.cursor/skills/ieee-manuscript-figures/SKILL.md`` (asset layout workflow)
-
-Palette (fixed black + five MATLAB-style primaries, RGB in ``[0,1]``):
-
-- Blue ``[0, 0, 1]``, Red ``[1, 0, 0]``, Green ``[0, 128/255, 0]``,
-  Purple ``[112/255, 48/255, 160/255]``, Orange ``[234/255, 112/255, 13/255]``.
-
-Canvas default (single axes): **1600×900 px** at ``DEFAULT_DPI`` (MATLAB-style
-logical size; doubled from an 800×450 baseline for clearer included PNGs). Use
-``figsize_publication(nrows, ncols)`` so multi-panel figures scale
-proportionally (each subplot cell ≈ one default tile).
-
-Scripts run as ``python ideaX/scripts/foo.py`` from the repository root add::
-
-    import sys
-    from pathlib import Path
-
-    _ROOT = Path(__file__).resolve().parents[2]
-    if str(_ROOT) not in sys.path:
-        sys.path.insert(0, str(_ROOT))
-
-    from scripts.plot_publication import PALETTE, apply_publication_style
-
+Normative reference:
+- ``ieee-manuscript-figures/reference.md`` §1
 """
 
 from __future__ import annotations
@@ -36,107 +13,117 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Final, Optional, Sequence, Union
 
-import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
 from matplotlib.colors import ListedColormap
 from matplotlib.figure import Figure
 from matplotlib.patches import Patch
+import numpy as np
 
-DEFAULT_DPI: Final[int] = 180
+# IEEE Transactions / Conference exact column widths (inches)
+SINGLE_COL_IN: Final[float] = 3.50   # 252.0 pt (\columnwidth)
+DOUBLE_COL_IN: Final[float] = 7.16   # 515.5 pt (\textwidth)
+PREVIEW_DPI: Final[int] = 300
 
-# Single-panel pixel canvas (MATLAB-style ``figure`` width/height).
-FIG_WIDTH_PX: Final[int] = 1600
-FIG_HEIGHT_PX: Final[int] = 900
+# Strict 3-tier rendered typography hierarchy (1:1 print scale, pt)
+FONT_TIER_TITLE: Final[float] = 8.0   # panel titles (a)/(b), axis titles
+FONT_TIER_BODY: Final[float] = 7.0    # axis ticks, legends, primary labels
+FONT_TIER_COMPACT: Final[float] = 6.0 # dense annotations, callouts, badges
 
 GRID_KWARGS: Final[dict[str, Any]] = {
-    "linestyle": "--",
-    "linewidth": 0.5,
-    "alpha": 0.6,
+    "linestyle": "-",
+    "linewidth": 0.35,
+    "color": "#dcdcdc",
+    "alpha": 0.85,
 }
 
-# Fixed black + five primaries (Blue, Red, Green, Purple, Orange). Semantic keys
-# map baselines to stable slots; ``orange`` is the fifth distinct series color.
+# Print-friendly, colorblind-conscious IEEE 5-color semantic palette
 PALETTE: Final[dict[str, str]] = {
-    "abba": "#000000",
-    "rca": "#0000FF",
-    "cska": "#FF0000",
-    "carry_select": "#7030A0",
-    "brent_kung": "#008000",
-    "orange": "#EA700D",
-    "black": "#000000",
-    "blue": "#0000FF",
-    "red": "#FF0000",
-    "purple": "#7030A0",
-    "green": "#008000",
+    "blue": "#1f5fbf",        # Proposed / Primary series
+    "blue_dark": "#0d47a1",
+    "blue_light": "#90caf9",
+    "red": "#c62828",         # Conflict / Failure / Worst-case
+    "red_dark": "#b71c1c",
+    "green": "#2e7d32",       # Pass / Signoff / Remedy
+    "green_dark": "#1b5e20",
+    "amber": "#ef6c00",       # Secondary / Predictive / Accent
+    "amber_dark": "#a64b00",
+    "purple": "#6a1b9a",      # Auxiliary / Fifth distinct series
+    "gray": "#546e7a",        # Baseline / Neutral reference
+    "gray_light": "#bdbdbd",
+    "black": "#222222",
 }
 
 
 def figsize_publication(
+    columns: int = 1,
+    *,
+    height_in: Optional[float] = None,
+    aspect: float = 0.68,
     nrows: int = 1,
     ncols: int = 1,
-    *,
-    width_px: Optional[int] = None,
-    height_px: Optional[int] = None,
-    dpi: int = DEFAULT_DPI,
 ) -> tuple[float, float]:
-    """Return figure ``figsize`` in inches for the standard pixel canvas at ``dpi``.
-
-    One subplot tile defaults to ``FIG_WIDTH_PX`` × ``FIG_HEIGHT_PX`` pixels
-    (1600×900). A grid uses ``ncols`` tiles horizontally and ``nrows`` vertically,
-    matching MATLAB-style proportional scaling for ``subplot`` layouts.
+    """Return exact 1:1 physical IEEE ``(width_in, height_in)`` in inches.
 
     Args:
-        nrows: Number of subplot rows (minimum 1).
-        ncols: Number of subplot columns (minimum 1).
-        width_px: Override width of **one** tile in pixels (default ``FIG_WIDTH_PX``).
-        height_px: Override height of **one** tile in pixels (default ``FIG_HEIGHT_PX``).
-        dpi: Dots per inch used when saving (must match ``savefig_publication``).
-
-    Returns:
-        ``(width_in, height_in)`` tuple suitable for ``plt.subplots(figsize=...)``.
+        columns: ``1`` for single-column (3.50 in) or ``2`` for double-column
+            (7.16 in). Ignored only if ``ncols > 1`` and ``columns == 1`` was
+            left default, in which case ``columns = 2`` is inferred.
+        height_in: Explicit height in inches; overrides ``aspect`` / ``nrows``.
+        aspect: Height-to-width ratio per row when ``height_in`` is omitted.
+        nrows: Number of stacked subplot rows (scales auto height).
+        ncols: Number of side-by-side subplot columns.
     """
-    w_tile = FIG_WIDTH_PX if width_px is None else width_px
-    h_tile = FIG_HEIGHT_PX if height_px is None else height_px
-    cols = max(int(ncols), 1)
-    rows = max(int(nrows), 1)
-    return (w_tile * cols / dpi, h_tile * rows / dpi)
+    eff_cols = 2 if (columns >= 2 or ncols >= 2) else 1
+    w = DOUBLE_COL_IN if eff_cols == 2 else SINGLE_COL_IN
+    if height_in is not None:
+        return (w, float(height_in))
+    per_row_h = (w / max(int(ncols), 1)) * float(aspect)
+    h = min(max(per_row_h * max(int(nrows), 1), 1.8), 8.5)
+    return (round(w, 2), round(h, 2))
 
 
 def apply_publication_style(**overrides: Any) -> None:
-    """Update Matplotlib rcParams (Arial, bold 18 pt axes, thick lines/markers).
+    """Configure Matplotlib for 1:1 IEEE vector export (Arial + stixsans, 8/7/6 pt).
 
-    Default line width **3** and marker size **12** match MATLAB ``LineWidth`` /
-    ``MarkerSize``. Axis spines use linewidth **3**; tick labels are bold **18** pt.
-
-    Callers should still set **xlim** / **ylim** explicitly per dataset so ranges
-    are data-appropriate.
-
-    Args:
-        **overrides: Optional rcParams merged last (for isolated experiments).
+    Uses ``pdf.fonttype = 42`` (TrueType embedding) and omits ``savefig.bbox='tight'``
+    so exported PDF widths remain strictly 1:1 with IEEE ``\\columnwidth`` /
+    ``\\textwidth`` (use ``fig.subplots_adjust(...)`` or ``constrained_layout=True``
+    for margins).
     """
     base: dict[str, Any] = {
         "font.family": "sans-serif",
-        "font.sans-serif": ["Arial", "DejaVu Sans", "Bitstream Vera Sans", "sans-serif"],
-        "font.size": 18,
-        "font.weight": "bold",
-        "axes.titlesize": 18,
-        "axes.titleweight": "bold",
-        "axes.labelsize": 18,
-        "axes.labelweight": "bold",
-        "axes.linewidth": 3.0,
-        "xtick.labelsize": 18,
-        "ytick.labelsize": 18,
-        "legend.fontsize": 18,
-        "lines.linewidth": 3.0,
-        "lines.markersize": 12.0,
+        "font.sans-serif": ["Arial", "Liberation Sans", "DejaVu Sans", "sans-serif"],
+        "mathtext.fontset": "stixsans",
+        "font.size": FONT_TIER_BODY,
+        "axes.titlesize": FONT_TIER_TITLE,
+        "axes.labelsize": FONT_TIER_TITLE,
+        "xtick.labelsize": FONT_TIER_BODY,
+        "ytick.labelsize": FONT_TIER_BODY,
+        "legend.fontsize": FONT_TIER_COMPACT,
+        "axes.linewidth": 0.65,
+        "axes.grid": True,
+        "grid.linewidth": GRID_KWARGS["linewidth"],
+        "grid.color": GRID_KWARGS["color"],
+        "grid.alpha": GRID_KWARGS["alpha"],
+        "xtick.direction": "in",
+        "ytick.direction": "in",
+        "xtick.top": True,
+        "ytick.right": True,
+        "xtick.major.size": 2.5,
+        "ytick.major.size": 2.5,
+        "lines.linewidth": 1.1,
+        "lines.markersize": 4.5,
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+        "svg.fonttype": "none",
     }
     base.update(overrides)
     plt.rcParams.update(base)
 
 
 def axes_grid(ax: Axes, **kwargs: Any) -> None:
-    """Apply the repository default dashed grid to one axes."""
+    """Apply the standard subtle IEEE background grid to one axes."""
     merged = {**GRID_KWARGS, **kwargs}
     ax.grid(True, **merged)
 
@@ -151,25 +138,9 @@ def point_label_ha(
 ) -> str:
     """Choose Matplotlib text ``ha`` from a marker's relative x position.
 
-    Generation-time hygiene: keep point labels inside the axes so visual QA does
-    not have to catch overflow after export.
-
-    Rule of thumb (data coordinates over the plotted x-span):
-
-    - Marker in the **left** third → ``\"left\"`` (text grows rightward into the plot).
-    - Marker in the **right** third → ``\"right\"`` (text grows leftward into the plot).
-    - Otherwise → ``\"center\"``.
-
-    Args:
-        x: Marker abscissa in data coordinates.
-        x_min: Left edge of the relevant x-span (usually ``ax.get_xlim()[0]`` after
-            limits are set, or ``min(xs)`` of the plotted series).
-        x_max: Right edge of the relevant x-span.
-        left_frac: Upper bound of the left band as a fraction of the span.
-        right_frac: Lower bound of the right band as a fraction of the span.
-
-    Returns:
-        One of ``\"left\"``, ``\"center\"``, or ``\"right\"`` for ``ax.text(..., ha=...)``.
+    - Marker in the left third -> ``"left"`` (grows rightward into the axes).
+    - Marker in the right third -> ``"right"`` (grows leftward into the axes).
+    - Otherwise -> ``"center"``.
     """
     span = float(x_max) - float(x_min)
     if span <= 0.0:
@@ -188,23 +159,16 @@ def pass_fail_codes(
     pass_mask: Optional[np.ndarray] = None,
     zero_atol: float = 0.0,
 ) -> np.ndarray:
-    """Return float array with ``0.0`` (FAIL) / ``1.0`` (PASS) for discrete red/green maps.
-
-    When ``pass_mask`` is provided, it must broadcast to ``values.shape``; ``True`` means PASS.
-    Otherwise PASS is ``np.isclose(values, 0.0, atol=max(zero_atol, 0.0), rtol=0.0)``.
-
-    Args:
-        values: Raw metric grid (for example mismatch counts or mismatch rates).
-        pass_mask: Optional explicit boolean PASS mask.
-        zero_atol: Absolute tolerance when inferring zero from floating-point ``values``.
-
-    Returns:
-        Array of shape ``values.shape`` with entries ``0.0`` or ``1.0`` (``float`` dtype).
-    """
+    """Return float array with ``0.0`` (FAIL) / ``1.0`` (PASS) for discrete maps."""
     if pass_mask is not None:
         mask = np.asarray(pass_mask, dtype=bool)
     else:
-        mask = np.isclose(np.asarray(values, dtype=float), 0.0, atol=max(float(zero_atol), 0.0), rtol=0.0)
+        mask = np.isclose(
+            np.asarray(values, dtype=float),
+            0.0,
+            atol=max(float(zero_atol), 0.0),
+            rtol=0.0,
+        )
     return np.where(mask, 1.0, 0.0)
 
 
@@ -216,60 +180,36 @@ def draw_pass_fail_heatmap(
     y_tick_labels: Sequence[str],
     xlabel: str,
     ylabel: str,
-    title: str,
-    show_title: bool = True,
+    title: str = "",
+    show_title: bool = False,
     pass_mask: Optional[np.ndarray] = None,
     zero_atol: float = 0.0,
     overlay_text: Optional[np.ndarray] = None,
     overlay_color: str = "#ffffff",
-    overlay_fontsize: int = 14,
-    legend_title: str = "Functional result",
-    pass_label: str = "PASS (0 mismatches)",
-    fail_label: str = "FAIL (>0 mismatches)",
-    legend_bbox: tuple[float, float] = (1.02, 1.0),
+    overlay_fontsize: float = FONT_TIER_COMPACT,
+    legend_title: str = "Result",
+    pass_label: str = "PASS",
+    fail_label: str = "FAIL",
+    legend_bbox: tuple[float, float] = (0.5, 1.02),
     show_legend: bool = True,
 ) -> None:
-    """Draw a binary PASS/FAIL heatmap (STA-style) on ``ax``.
+    """Draw a binary PASS/FAIL heatmap with discrete red/green patch legend.
 
-    Uses ``ListedColormap([PALETTE['red'], PALETTE['green']])`` with ``vmin=0``,
-    ``vmax=1`` so FAIL codes map to red and PASS codes map to green. Adds a
-    patch legend (no continuous colorbar) consistent with core-adders STA
-    closure heatmaps.
-
-    Important policy:
-        For sweep/verification matrices where *all* points pass, callers should
-        skip figure generation entirely and express the all-pass result in
-        manuscript text/table instead of exporting a dedicated heatmap.
-
-    Args:
-        ax: Target axes.
-        values: Numeric grid (same semantics as ``pass_fail_codes``).
-        x_tick_labels: Tick labels for columns (left-to-right).
-        y_tick_labels: Tick labels for rows (top-to-bottom; ``imshow`` origin is upper).
-        xlabel: X axis label text.
-        ylabel: Y axis label text.
-        title: Axes title text.
-        pass_mask: Optional explicit PASS mask; see ``pass_fail_codes``.
-        zero_atol: Zero tolerance for inferred PASS; see ``pass_fail_codes``.
-        overlay_text: Optional string array same shape as ``values`` for per-cell text.
-        overlay_color: Text color for overlays.
-        overlay_fontsize: Font size for overlays.
-        legend_title: Legend title string.
-        pass_label: Legend label for PASS (code ``1``).
-        fail_label: Legend label for FAIL (code ``0``).
-        legend_bbox: ``bbox_to_anchor`` for the legend (axes fraction).
+    Policy: if every entry passes, prefer reporting the all-pass result in text
+    or a table rather than spending figure space on a uniform green grid.
     """
     arr = np.asarray(values, dtype=float)
     codes = pass_fail_codes(arr, pass_mask=pass_mask, zero_atol=zero_atol)
     cmap = ListedColormap([PALETTE["red"], PALETTE["green"]])
     ax.imshow(codes, cmap=cmap, vmin=0.0, vmax=1.0, interpolation="nearest", aspect="auto")
+    ax.grid(False)
     ax.set_xticks(np.arange(len(x_tick_labels)))
     ax.set_xticklabels(list(x_tick_labels))
     ax.set_yticks(np.arange(len(y_tick_labels)))
     ax.set_yticklabels(list(y_tick_labels))
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
-    if show_title:
+    if show_title and title:
         ax.set_title(title)
     if overlay_text is not None:
         text_arr = np.asarray(overlay_text)
@@ -292,10 +232,13 @@ def draw_pass_fail_heatmap(
                 Patch(facecolor=PALETTE["green"], edgecolor="none", label=pass_label),
                 Patch(facecolor=PALETTE["red"], edgecolor="none", label=fail_label),
             ],
-            title=legend_title,
-            loc="upper left",
+            title=legend_title if legend_title else None,
+            loc="lower center",
             bbox_to_anchor=legend_bbox,
-            frameon=False,
+            ncol=2,
+            frameon=True,
+            facecolor="white",
+            edgecolor="#cccccc",
         )
 
 
@@ -303,10 +246,10 @@ def style_colorbar(
     colorbar: Any,
     *,
     label: str | None = None,
-    label_fontsize: int = 18,
-    tick_labelsize: int = 18,
+    label_fontsize: float = FONT_TIER_TITLE,
+    tick_labelsize: float = FONT_TIER_BODY,
 ) -> None:
-    """Improve heatmap colorbar tick and label sizing for included PNGs."""
+    """Apply consistent 3-tier sizing to a Matplotlib colorbar."""
     colorbar.ax.tick_params(labelsize=tick_labelsize)
     if label is not None:
         colorbar.set_label(label, fontsize=label_fontsize)
@@ -316,16 +259,22 @@ def savefig_publication(
     fig: Figure,
     path: Union[str, Path],
     *,
-    dpi: int = DEFAULT_DPI,
-    strip_titles: bool = True,
+    preview_png: bool = True,
+    preview_dpi: int = PREVIEW_DPI,
+    strip_titles: bool = False,
     **kwargs: Any,
 ) -> None:
-    """Save figure at the repository standard DPI.
+    """Save figure at exact 1:1 physical canvas dimensions (no tight-bbox width crop).
 
-    By default, subplot titles are removed before export because figure context
-    should be expressed in paper captions rather than duplicated inside images.
+    Writes the requested target (typically ``.pdf``) and, when ``preview_png=True``
+    and the target is a vector format, also exports a sibling 300-dpi ``.png``
+    preview for visual inspection.
     """
+    out_path = Path(path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     if strip_titles:
         for axis in fig.axes:
             axis.set_title("")
-    fig.savefig(path, dpi=dpi, **kwargs)
+    fig.savefig(out_path, **kwargs)
+    if preview_png and out_path.suffix.lower() in {".pdf", ".svg", ".eps"}:
+        fig.savefig(out_path.with_suffix(".png"), dpi=preview_dpi, **kwargs)

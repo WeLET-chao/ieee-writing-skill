@@ -1,6 +1,7 @@
 # Figures, Tables, and Captions
 
-Topic-agnostic rules for IEEE short papers. Skill: `ieee-manuscript-figures`.
+Topic-agnostic rules for IEEE conference and journal papers. Skill:
+`ieee-manuscript-figures`.
 
 For results **prose tone** when discussing figures, also apply
 `ieee-manuscript-prose/reference.md` §4.1 and §5.
@@ -12,134 +13,137 @@ only when they explain a method that later figures evaluate.
 
 High-value figure types:
 
-- architecture or flow diagram with correct signal/data order,
-- representative transient trace,
+- architecture or CAD flow diagram with clear data/control order,
+- transistor-level schematic illustrating governing mechanisms or discovered topologies,
+- physical layout / GDSII render with rail and layer clarity,
 - measured/simulated comparison against a baseline,
-- ablation plot,
-- parameter or sensitivity sweep,
-- hysteresis or memory-behavior plot,
-- error distribution or residual plot,
-- Pareto-style trade-off plot,
-- reproducibility or workflow diagram when the paper is methodology-heavy.
+- ablation plot, parameter/sensitivity sweep, error distribution, or Pareto trade-off.
 
-Figure requirements:
+General plot hygiene:
 
-- Axis labels must include symbols and units.
-- Legends must be readable and not collide with axes **or data markers**.
-- Color mapping should remain consistent across related figures.
-- Captions should state the takeaway and scope, not repeat the whole method.
-- If profiles or amplitudes are staggered for visibility, say so in text or
-  caption.
-- Generated figures should be stored under the paper's `figures/` directory,
-  not permanently included from temporary output paths.
+- Axis labels must include symbols and units (e.g., `Propagation Delay (ns)`).
+- Legends must sit in empty sky or above the axes (`bbox_to_anchor=(0.5, 1.02)`),
+  never over data bars, curves, or markers.
+- Keep semantic color roles consistent across all figures in the manuscript.
+- Do not connect unordered discrete categories with continuous polylines; use
+  discrete markers, bars, or paired dumbbell connectors.
+- Lock bounded axes to their physical domain (e.g., `0–15` for 15-corner counts).
+- Store final submission figures under the manuscript's `figures/` directory;
+  never `\includegraphics` from temporary output paths.
 
 ### Point-label alignment (prevent overflow before visual QA)
 
 For scatter / Pareto / annotated marker plots, choose horizontal alignment from
-the marker's **relative x position inside the axes**, not from a fixed
-`ha="left"` for every label:
+the marker's **relative x position inside the axes** rather than hard-coding
+`ha="left"`:
 
 | Marker location in x-span | Prefer `ha=` | Why |
 |---------------------------|--------------|-----|
-| Left third of the plot | `left` | Label grows **into** the axes (rightward) |
-| Right third of the plot | `right` | Label grows **into** the axes (leftward) |
+| Left third of the plot | `left` | Label grows into the axes (rightward) |
+| Right third of the plot | `right` | Label grows into the axes (leftward) |
 | Middle third | `center` (or local override) | Avoids favoring one spine |
 
-Use the same idea on y when labels sit near the top/bottom spine (`va="top"`
-near the top edge, `va="bottom"` near the bottom edge).
+Apply the same rule vertically near top/bottom spines (`va="top"` / `va="bottom"`).
+Use `point_label_ha(x, x_min, x_max)` from `scripts/plot_publication.py` after
+axis limits are finalized.
 
-Place the text anchor at the marker's data `x` (same abscissa), then set `ha`
-as above. Do **not** offset long labels further outward past the spine.
+### Cross-Figure Typography and 1:1 Print Scaling
 
-Prefer the shared helper `point_label_ha(x, x_min, x_max)` from
-`scripts/plot_publication.py` after axis limits are known. Apply this at
-**plot generation time** so Gemini / PDF visual QA is not the first filter for
-labels clipped by the axes box.
+Apply one unified typography contract across **all** figure types (data plots,
+architecture/flow SVGs, transistor schematics, and GDSII layouts), verified at
+**final rendered size in the compiled PDF**:
 
-Also place legends in empty regions (often upper-right when left-side points are
-dense); never leave a legend on top of markers.
+- **Single font family**: Use **Arial** (sans-serif) across every figure for crisp
+  legibility at `6–7 pt` and clean visual separation from Times body text. Pair
+  Matplotlib math text with `mathtext.fontset = "stixsans"` and ensure zero
+  unintended fallback fonts (`DejaVuSerif`, `OpenSymbol`, etc.) via `pdffonts`.
+- **True 1:1 physical width**: Export vector PDF/SVG figures at exact IEEE target
+  width (`3.50 in` / `252 pt` single-column, `7.16 in` / `515.5 pt` double-column)
+  using explicit `subplots_adjust` or `constrained_layout` instead of
+  `bbox_inches="tight"` width cropping, so LaTeX inclusion stays near `1.0×`.
+- **Three rendered size tiers** (relative to IEEE `10 pt` body and `8 pt`
+  captions; avoid scattered fractional sizes):
+  - **Tier 1 (`8 pt`)**: panel titles `(a)/(b)` on a collinear bottom baseline,
+    axis titles (`xlabel`/`ylabel`), and major flow-stage headers.
+  - **Tier 2 (`7 pt`)**: tick labels, primary diagram text, and main callouts.
+  - **Tier 3 (`6 pt`)**: legends, secondary annotations, and layout rail labels
+    (**hard legibility floor: `>= 5.0–5.5 pt`** after all nested SVG/LaTeX scaling).
 
-For IEEE short papers, prefer figures that can survive column-width scaling.
-If a figure needs fine curve separation, adjust canvas size, line width, legend
-placement, and axis limits before shrinking it in LaTeX.
+### Matplotlib Publication Style (`scripts/plot_publication.py`)
 
-### Matplotlib Publication Style
+Import `PALETTE`, `figsize_publication()`, `apply_publication_style()`,
+`point_label_ha()`, and `savefig_publication()` from `scripts/plot_publication.py`:
 
-Use `scripts/plot_publication.py` as the single source of truth for generated
-Matplotlib figures. New paper-specific plotting scripts should import
-`PALETTE`, `figsize_publication()`, `apply_publication_style()`, and
-`savefig_publication()` rather than redefining style constants.
+- **Canvas**: 1:1 physical IEEE widths (`SINGLE_COL_IN = 3.50`,
+  `DOUBLE_COL_IN = 7.16`), exported as vector PDF (with optional 300-dpi PNG
+  preview) and `pdf.fonttype = 42` TrueType embedding.
+- **Typography**: Arial + `stixsans` math, strict `8 / 7 / 6 pt` hierarchy.
+- **Stroke & marker weights**: `axes.linewidth = 0.65`, `lines.linewidth = 1.1`,
+  `lines.markersize = 4.5`, inward ticks on all four spines, subtle light grid
+  (`#dcdcdc`, `0.35 pt`).
+- **Palette**: 5 print-friendly semantic colors (`blue`, `red`, `green`, `amber`,
+  `gray`, plus `purple`/`black`), consistent across plots and diagrams.
+- **PASS/FAIL grids**: Use `draw_pass_fail_heatmap()` with discrete red/green
+  patch legend (skip generating a heatmap when all entries pass—report in text).
 
-Current canonical style constraints:
+### Non-Matplotlib IC / EDA Vector Figures
 
-- Default export DPI: `180`.
-- Single-panel canvas: `1600 x 900 px`; use `figsize_publication()` for
-  proportional multi-panel layouts.
-- Palette: black, blue, red, purple, green, and orange, with stable semantic
-  aliases in `PALETTE`.
-- Font family: Arial first, then DejaVu Sans / sans-serif fallbacks.
-- Font weight: bold for labels, titles, and tick text.
-- Default font size: `18 pt` for axes labels, ticks, legends, and titles.
-- Default line width: `3.0`; default marker size: `12.0`.
-- Axis spine width: `3.0`.
-- Default grid: dashed, `linewidth=0.5`, `alpha=0.6`.
-- Figure titles inside axes should normally be omitted at export time; use the
-  manuscript caption and body text for context.
-- Point labels: use `point_label_ha(...)` (see above) rather than hard-coding
-  `ha="left"` for every annotated marker.
-
-For PASS/FAIL matrices, use the helper heatmap convention in
-`plot_publication.py`: red for failure, green for pass, and a discrete patch
-legend rather than a continuous colorbar.
+- **Architecture / CAD flow diagrams (SVG → PDF)**: Author in 1:1 `pt` coordinates
+  (`width="515.5pt"` or `"252pt"`), convert with exact 72-dpi scaling
+  (`rsvg-convert -d 72 -p 72 -f pdf`), use proper math/Unicode symbols (`≤`, `≠`,
+  `→`, `±`, `×`, `∅`, `°C`—never raw ASCII `<=`, `!=`, `->`, `A=0`), route
+  multi-branch connections orthogonally, and check real glyph widths against box
+  borders so text never touches rounded-rectangle strokes.
+- **Transistor-level schematics**: Verify schematic-to-SPICE structural parity
+  before inclusion; distinguish thick- vs. thin-oxide gates, asymmetric HV
+  terminals (`D ≠ S`), and explicit 4th-terminal body ties (`Pin B`) consistently;
+  keep device designators adjacent to their own transistors with zero wire
+  overlap and printed size `>= 5.0 pt`.
+- **Physical layout / GDSII renders**: Externalize power-rail labels (`VDDL`,
+  `VSS`, `VDDH`) into a dedicated outer margin with short leader ticks rather than
+  printing text over metal/vias; match every rendered layer color 1-to-1 with the
+  layer swatch legend.
 
 ## 2. Tables
 
-Tables should let reviewers audit conditions quickly.
+Tables should let reviewers audit operating conditions and quantitative comparisons
+quickly.
 
-High-value table types:
-
-- evaluation parameter table,
-- baseline comparison table,
-- ablation summary,
-- measurement setup table,
-- model-parameter provenance table,
-- reproducibility table,
-- threats-to-validity table when space allows.
+High-value table types: prior-work capability comparison (`table*`), evaluation
+setup / provenance breakdown, multi-arm ablation summary, and physical signoff /
+reproducibility summary.
 
 Table requirements:
 
-- Use consistent precision.
-- Include units in headers or entries.
-- Avoid excessive `N/A`; split the table if needed.
-- State parameter provenance clearly.
-- Distinguish literature-based parameters from representative settings or
-  assumed demonstration values.
+- Use consistent precision and put units in headers or entries (do not repeat
+  redundant `%` inside every cell if `(%)` sits in the header).
+- Preserve readable column spacing (`\tabcolsep >= 2.5–3.0 pt`); wrap long text
+  cells cleanly with two-line centered/left cells rather than crushing column gaps.
+- Keep every row arithmetically self-consistent across columns and use explicit
+  subtotal rows or `\multirow` for multi-row aggregations (never place a cross-row
+  aggregate inside a single child row).
+- State parameter provenance clearly (measured simulation/silicon vs. estimated).
 
-A table can create a false impression that every listed value is literature
-extracted. Add a short provenance sentence after the table when needed.
+For `threeparttable` `tablenotes` formatting, see
+`ieee-manuscript-layout/reference.md` §2.
 
 ## 3. Caption Rules
 
-Captions should be concise and takeaway-oriented.
+Captions should be concise and takeaway-oriented: state what is plotted, under
+what scope/operating condition, and the main visual message.
 
-Good captions include:
-
-- what is plotted,
-- under what scope or condition,
-- the main visual message.
-
-Avoid captions that:
-
-- restate all equations,
-- include excessive implementation detail,
-- make claims not visible in the figure,
-- hide important caveats from the main text.
+Avoid captions that restate full equations, duplicate methodology paragraphs,
+make claims invisible in the figure, or omit critical qualifiers (e.g., whether a
+plotted ratio is nominal or median across corners, or whether a frontier is
+projected from another objective).
 
 Example pattern:
 
 ```latex
-\caption{Representative transient strain modes and dynamic
-$\Delta V_{\mathrm{th}}$ responses.}
+\caption{Cross-node standard-cell migration and discrete drive-policy ablation.
+(a)~Nominal pass-rate distribution across 37 PDKs. (b)~Four-PDK pass rates
+under uniform, fixed-ratio, and role-aware discrete sizing.}
 ```
 
-Then use the body text to explain why the behavior matters.
+Then use the body text (`ieee-manuscript-prose/reference.md` §4.1) to explain the
+mechanism and engineering implication.
