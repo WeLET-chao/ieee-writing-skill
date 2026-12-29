@@ -42,9 +42,11 @@ Recommended:
    authors, pre-emptive disclaimers, process history, and lists of what was not done.
    Apply the §2 claim-level checks to every contribution, abstract, conclusion,
    and cover-letter item.
-4. **Apply §3 structure**
-   - Abstract: problem + method + strongest evidence; same numbers as body.
-   - Introduction: motivation → gap → approach → contributions (not a figure list).
+4. **Apply §3 structure, monograph narrative, and heading craft**
+   - Abstract: problem + method + strongest evidence; same numbers as body (tiered de-duplication; no copy-pasting full breakdown lists across claim slots).
+   - Introduction: unified technical tension → orthogonal prior-work gaps (without interleaving own KPIs) → approach → crisp architectural contributions (~35–50 words each) → 2-sentence roadmap. Do not duplicate Section II taxonomies/equations in Section I.
+   - Final-state monograph voice: delete chronological lab-cleanup, baseline bug-repair, and `preflight`→`extended round` narration.
+   - Heading hierarchy: paper title `8–12` words (`<= 3` hyphenated modifiers); `\section` `2–5` words (no `"A, B, and C"` grab-bags or verbatim title copy); `\subsection` `3–6` words matching actual content; `\item \emph{...}` lead-ins `2–5` words.
    - Conclusion: what was shown, what it enables, bounded forward look (not abstract copy).
 5. **Apply §4 methodology tone** — State what is adopted, held fixed, measured,
    and compared; remove apology-style disclaimers.

@@ -50,7 +50,11 @@ echo "=== Internal pipeline / collection artifacts (manual review) ==="
 "${RG_TEX[@]}" -i "${NON_COMMENT}\b(source-pdf|uncached|unparsed|pdf-gated|raw payload|scraper|crawler)\b" "${TARGETS[@]}" || true
 
 echo
-echo "=== Redundant trivial-fraction %, long parentheticals (>=15w), density & overlong captions (>35w) ==="
+echo "=== Chronological lab-diary / patch-log wording (manual review) ==="
+"${RG_TEX[@]}" -i "${NON_COMMENT}\b(preflight|legacy imported|initial manual audit|extended [^\n]{0,25}round|repaired [^\n]{0,25}(issues|bugs) in our|prior to the [^\n]{0,25}repair)\b" "${TARGETS[@]}" || true
+
+echo
+echo "=== Heading hierarchy, trivial-fraction %, long parentheticals (>=15w), density & overlong captions (>35w) ==="
 python3 - "${TARGETS[@]}" <<'PY'
 import re, sys
 from pathlib import Path
@@ -74,6 +78,21 @@ def extract_braced(text: str, start: int) -> tuple[str, int]:
         i += 1
     return text[start + 1 :], len(text)
 
+def plain_heading_words(s: str) -> list[str]:
+    s = re.sub(r"\$[^$]*\$", " MATH ", s)
+    s = re.sub(r"\\[a-zA-Z]+\*?", " ", s)
+    s = re.sub(r"[{}~]", " ", s)
+    return [w for w in s.split() if w]
+
+def hyphenated_stats(words: list[str]) -> tuple[int, bool]:
+    # Count compound modifiers like Physics-Diagnosed, excluding numeric ranges (R1--R5, 4--7T)
+    flags = [bool("-" in w and "--" not in w and re.search(r"[A-Za-z]-[A-Za-z]", w)) for w in words]
+    adjacent = any(a and b for a, b in zip(flags, flags[1:]))
+    return sum(flags), adjacent
+
+def is_abc_grab_bag(s: str) -> bool:
+    return bool(re.search(r",\s+[^,\n]+,\s+and\s+", s, flags=re.I))
+
 TRIVIAL_PCT_RE = re.compile(
     r"(?<!\d)(?:\$?[1-9]/10\$?\s*\(\s*\$?[1-9]0(?:\.0)?\\?%\$?\s*\)"
     r"|\$?([1-5])/\1\$?\s*\(\s*\$?100(?:\.0)?\\?%\$?\s*\))"
@@ -90,6 +109,48 @@ for arg in sys.argv[1:]:
 for p in paths:
     raw = p.read_text(encoding="utf-8", errors="ignore")
     clean = strip_comments(raw)
+
+    # 0. Heading hierarchy craft (\title, \section, \subsection, \item \emph{...})
+    title_norm = ""
+    for m in re.finditer(r"\\title\{", clean):
+        content, _ = extract_braced(clean, m.end() - 1)
+        words = plain_heading_words(content)
+        hy, _ = hyphenated_stats(words)
+        title_norm = " ".join(words).lower()
+        ln = clean[: m.start()].count("\n") + 1
+        if len(words) > 13 or hy >= 4:
+            print(f"  [TITLE STACKED/LONG] {p}:{ln} ({len(words)}w, {hy} hyphenated): {' '.join(content.split())}")
+
+    for cmd, max_w, label in [
+        ("section", 6, "SECTION"),
+        ("subsection", 8, "SUBSECTION"),
+    ]:
+        for m in re.finditer(rf"\\{cmd}\*?\{{", clean):
+            content, _ = extract_braced(clean, m.end() - 1)
+            words = plain_heading_words(content)
+            hy, adj = hyphenated_stats(words)
+            ln = clean[: m.start()].count("\n") + 1
+            reasons = []
+            if is_abc_grab_bag(content):
+                reasons.append("A,B,and-C grab-bag")
+            if len(words) > max_w:
+                reasons.append(f"{len(words)}w>{max_w}w")
+            if hy >= 3 or adj:
+                reasons.append(f"{hy} hyphenated" + (" (stacked)" if adj else ""))
+            if cmd == "section" and title_norm and len(words) >= 4 and " ".join(words).lower() in title_norm:
+                reasons.append("copies paper title")
+            if reasons:
+                print(f"  [{label} HEADING] {p}:{ln} ({', '.join(reasons)}): {' '.join(content.split())}")
+
+    for m in re.finditer(r"\\item\s+\\emph\{", clean):
+        content, _ = extract_braced(clean, m.end() - 1)
+        # Strip trailing parenthetical condition tags like (R1, 0.20--0.35 V) before counting lead-in words
+        lead = re.sub(r"\([^)]*\)", "", content)
+        words = plain_heading_words(lead)
+        hy, adj = hyphenated_stats(words)
+        ln = clean[: m.start()].count("\n") + 1
+        if len(words) > 7 or is_abc_grab_bag(lead) or hy >= 3 or (adj and len(words) >= 5):
+            print(f"  [LEAD-IN LONG] {p}:{ln} ({len(words)}w, {hy} hyphenated): {' '.join(content.split())[:85]}")
 
     # 1. Overlong figure/table captions (>35 words)
     for m in re.finditer(r"\\caption\{", clean):

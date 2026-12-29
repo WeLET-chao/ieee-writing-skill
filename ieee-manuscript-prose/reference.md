@@ -107,6 +107,56 @@ Conclusion:
   outlook—retain at most 1–2 top-level quantitative anchors rather than
   replaying the full metric list from the Abstract and Results.
 
+### Monograph Narrative vs.\ Chronological Progress Report
+
+An IEEE paper presents a finished scientific argument, not a chronological lab
+notebook or weekly status log:
+
+- **Present final-state protocols, not cleanup history**: describe the final
+  validated methodology, benchmark contract, and verification results directly.
+  Do **not** narrate intermediate iterations (`first we audited X, then scaled
+  to Y`, `legacy imported vs.\ newly ingested`, `we audited and repaired two
+  bugs in our baseline re-implementation`, or `preflight runs followed by an
+  extended round`). Sanity checks belong in one concise validation sentence
+  (e.g., stating that baseline re-implementation passed positive convergence
+  controls), not a bug-fix diary.
+- **Enforce single-home division of labor between Section I and Section II**:
+  the Introduction synthesizes the unifying technical tension in prose; do not
+  dump detailed multi-item physics/architecture taxonomies, equations, and
+  citation catalogs in Section I only to repeat them in Section II. Undefined
+  internal pipeline stages (`Step 0`, `Stage 2`) must never appear before they
+  are introduced.
+- **Keep prior-work analysis separate from own empirical KPIs**: critique
+  existing approaches along orthogonal technical dimensions (matching the
+  comparison table) without interleaving your own benchmark metrics inside the
+  related-work paragraph before introducing your study or method.
+- **Frame contributions as architectural pillars, not KPI changelogs**: keep
+  each contribution bullet concise (~35–50 words) with one clear capability or
+  law and at most 1–2 headline anchors; move secondary caveats, token costs,
+  and auxiliary $p$-values to the Results section. Close Section I with a
+  2-sentence paper organization roadmap and open major sections with a brief
+  transition tying back to the central thesis.
+
+### Heading Hierarchy Craft (Title, Sections, Subsections, Inline Lead-Ins)
+
+Treat every heading level as an architectural sign-post rather than a keyword
+container or paragraph index:
+
+- **Paper title**: aim for `8–12` words and at most `2–3` hyphenated modifiers;
+  state one central paradigm and scope instead of stacking every method
+  adjective into a single modifier chain. Keep the running header synchronized.
+- **Section titles (`\section`)**: `2–5` words, at most `1` hyphenated
+  modifier. Avoid three-part `"A, B, and C"` grab-bag titles, unexplained
+  acronyms, and verbatim copies of the paper title (including in algorithm
+  captions).
+- **Subsection titles (`\subsection`)**: `3–6` words, at most `1` hyphenated
+  modifier. Name one cohesive topic rather than indexing every paragraph inside,
+  and verify that every topic promised by the heading actually appears in the
+  subsection (remove stale outline leftovers).
+- **Inline lead-ins (`\item \emph{...}` / `\paragraph{...}`)**: `2–5` words
+  naming the core mechanism or claim, not an 8–12-word mini-sentence
+  summarizing the entire bullet.
+
 ### Abstract
 
 The abstract should mirror the actual results section.
