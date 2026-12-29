@@ -107,4 +107,40 @@ have float holes, label collisions, or unintended fallback fonts.
 - [ ] Number-unit, range, percentage, and notation formatting are consistent.
 - [ ] PDF page count matches the target.
 - [ ] Rendered PDF pages have no large unexplained holes or overlaps.
+- [ ] Technical rigor & reviewer-defense gate (§3 below) passed: baseline
+      symmetry, proxy/model fidelity, full-cost accounting, first-principles
+      sanity math, and reproducibility completeness.
 - [ ] The final PDF was checked visually after the last LaTeX change.
+
+## 3. Technical Rigor and Reviewer-Defense Gate (Topic-Agnostic)
+
+Passing prose, typography, and bibliography checks is necessary but not
+sufficient. Before submission, stress-test the paper from a skeptical
+domain-reviewer perspective across five first-principles axes:
+
+1. **Baseline & Protocol Symmetry**: Confirm comparisons use the strongest
+   applicable baselines under equal budget and operating conditions. If a
+   baseline's native feature is disabled or a design is ported outside its
+   original operating regime, disclose the adaptation explicitly and justify
+   why the comparison remains fair.
+2. **Proxy & Model Fidelity**: Whenever an optimization, screening, or
+   analytical claim relies on a proxy objective, reduced corner set, or
+   compact/behavioral model, verify that (a) the proxy correlates with the
+   final signoff metric (and quantify its speedup), and (b) the underlying
+   simulator or model actually implements every physical effect invoked in the
+   analytical narrative.
+3. **Relevant Cost Symmetry**: Alongside headline gains, disclose the primary
+   cost axes directly coupled to the claimed mechanism (e.g., major device,
+   power, latency, or area/overhead trade-offs when they change materially),
+   rather than forcing every paper to tabulate unrelated resource axes.
+4. **First-Principles Sanity Check**: Cross-check boundary operating
+   conditions, conservation laws, sign/polarity conventions, and
+   order-of-magnitude bounds across equations, schematics, testbenches, and
+   captions so no analytical assumption contradicts physical or circuit-level
+   constraints.
+5. **Decision-Critical Setup Disclosure**: State the experimental inputs that
+   govern conclusion validity and comparison fairness (denominators, evaluated
+   configurations, primary budgets, and key constraints) clearly in the paper;
+   keep exhaustive hyperparameters, low-level initialization tables, and
+   implementation minutiae in supplementary artifacts or code repositories
+   rather than cluttering the manuscript body.

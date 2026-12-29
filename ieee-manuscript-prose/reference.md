@@ -20,6 +20,23 @@ details. A reviewer should be able to answer:
 - What evidence supports the claim?
 - What is the exact scope of the claim?
 
+### Rule Severity: Hard Invariants vs.\ Soft Craft Heuristics
+
+Apply the rules below with clear priority:
+
+- **Hard Invariants (zero tolerance before submission)**: no em dashes (`---`),
+  no fabricated or unsourced numbers, no cross-variant headline metric
+  splicing, every numbered equation referenced via `(\ref{...})` without `Eq.`
+  prefixes, all acronyms expanded at first use, Abstract within the venue word
+  limit, zero unresolved citations or NDA/path leakage.
+- **Soft Craft Heuristics (default targets, balance against clarity)**: heading
+  word counts (`2–5w` sections, `3–6w` subsections), caption length (`<= 35w`),
+  and parenthetical density (`>= 40–45` words/parenthetical). Tighten toward
+  these bounds without stripping essential technical precision; in
+  work-in-progress drafts containing `\pending{...}` placeholders, prioritize
+  structural framing, symbol consistency, and de-duplication before final
+  numerical closure.
+
 ## 2. Claim Scope and Evidence Alignment
 
 Write in a final-state voice: the paper is the reviewer's first and only view

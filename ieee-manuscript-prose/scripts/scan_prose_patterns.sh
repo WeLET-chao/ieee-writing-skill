@@ -54,7 +54,11 @@ echo "=== Chronological lab-diary / patch-log wording (manual review) ==="
 "${RG_TEX[@]}" -i "${NON_COMMENT}\b(preflight|legacy imported|initial manual audit|extended [^\n]{0,25}round|repaired [^\n]{0,25}(issues|bugs) in our|prior to the [^\n]{0,25}repair)\b" "${TARGETS[@]}" || true
 
 echo
-echo "=== Heading hierarchy, trivial-fraction %, long parentheticals (>=15w), density & overlong captions (>35w) ==="
+echo "=== Equation prefix Eq./Eqs./Equation~(ref) (prefer In (\ref{...})) ==="
+"${RG_TEX[@]}" "${NON_COMMENT}(?<![A-Za-z])(?:Eqs?\.|Equation)(?:~|\s)*\(\\\\ref\{" "${TARGETS[@]}" || true
+
+echo
+echo "=== Heading hierarchy, captions, parentheticals, abstract, unref eqs & tabcolsep ==="
 python3 - "${TARGETS[@]}" <<'PY'
 import re, sys
 from pathlib import Path
@@ -78,7 +82,28 @@ def extract_braced(text: str, start: int) -> tuple[str, int]:
         i += 1
     return text[start + 1 :], len(text)
 
+def strip_texorpdfstring(s: str) -> str:
+    out = []
+    i = 0
+    token = "\\texorpdfstring{"
+    while i < len(s):
+        pos = s.find(token, i)
+        if pos == -1:
+            out.append(s[i:])
+            break
+        out.append(s[i:pos])
+        tex_arg, next_i = extract_braced(s, pos + len(token) - 1)
+        if next_i < len(s) and s[next_i] == "{":
+            _, after_pdf = extract_braced(s, next_i)
+        else:
+            after_pdf = next_i
+        out.append(tex_arg)
+        i = after_pdf
+    return "".join(out)
+
 def plain_heading_words(s: str) -> list[str]:
+    s = strip_texorpdfstring(s)
+    s = s.replace("\\\\", " ")
     s = re.sub(r"\$[^$]*\$", " MATH ", s)
     s = re.sub(r"\\[a-zA-Z]+\*?", " ", s)
     s = re.sub(r"[{}~]", " ", s)
@@ -161,7 +186,32 @@ for p in paths:
             snippet = " ".join(content.split())[:95]
             print(f"  [CAPTION >35w] {p}:{ln} ({words}w): {snippet}...")
 
-    # 2. Prose parenthetical density, long parentheticals (>=15w), and trivial-fraction %
+    # 2. Abstract word count (>250w journal ceiling)
+    abs_m = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", clean, flags=re.S)
+    if abs_m:
+        abs_raw = abs_m.group(1)
+        abs_no_pending = re.sub(r"\\pending\{[^{}]*\}", " ", abs_raw)
+        w_all = len(re.findall(r"\b\w[\w-]*\b", re.sub(r"\\[a-zA-Z]+\*?", " ", abs_raw)))
+        w_clean = len(re.findall(r"\b\w[\w-]*\b", re.sub(r"\\[a-zA-Z]+\*?", " ", abs_no_pending)))
+        if w_all > 250 or w_clean > 250:
+            ln = clean[: abs_m.start()].count("\n") + 1
+            extra = f", {w_clean}w excl. \\pending" if w_clean != w_all else ""
+            print(f"  [ABSTRACT >250w] {p}:{ln} ({w_all}w{extra}; target <=250w)")
+
+    # 3. Unreferenced numbered equations (\label{eq:...}) & crushed \tabcolsep (<2.5pt)
+    for m in re.finditer(r"\\label\{(eq:[^}]+)\}", clean):
+        lbl = m.group(1)
+        if not re.search(rf"\\(?:eq)?ref\{{{re.escape(lbl)}\}}", clean):
+            ln = clean[: m.start()].count("\n") + 1
+            print(f"  [UNREF EQ] {p}:{ln}: \\label{{{lbl}}} never referenced via \\ref")
+
+    for m in re.finditer(r"\\setlength\{\\tabcolsep\}\{([0-9.]+)\s*pt\}", clean):
+        val = float(m.group(1))
+        if val < 2.5:
+            ln = clean[: m.start()].count("\n") + 1
+            print(f"  [TABCOLSEP <2.5pt] {p}:{ln}: {val}pt (keep >=2.5pt)")
+
+    # 4. Prose parenthetical density, long parentheticals (>=15w), multi-paren sentences & trivial-fraction %
     body = clean.split("\\begin{abstract}", 1)[-1]
     prose = re.sub(
         r"\\begin\{(table\*?|equation|align\*?|algorithm|figure\*?)\}.*?\\end\{\1\}",
@@ -178,10 +228,10 @@ for p in paths:
         parens.append(inside)
     if parens and prose_words > 0:
         ratio = prose_words / len(parens)
-        if ratio < 35.0:
+        if ratio < 40.0:
             print(
                 f"  [PAREN DENSITY] {p}: {len(parens)} parentheticals in ~{prose_words} prose words "
-                f"(1 every {ratio:.1f} words; target >45-50)"
+                f"(1 every {ratio:.1f} words; target >=40-45)"
             )
     in_env = 0
     for idx, line in enumerate(clean.splitlines(), 1):
@@ -190,11 +240,22 @@ for p in paths:
         if in_env == 0:
             for m in TRIVIAL_PCT_RE.finditer(line):
                 print(f"  [TRIVIAL PCT] {p}:{idx}: {m.group(0)}")
-            for m in re.finditer(r"(?<!\\)\(([^()\n]{20,})\)", line):
+            for m in re.finditer(r"(?<!\\)\(([^()\n]{4,})\)", line):
                 inside = m.group(1).strip()
+                if inside.startswith("\\ref") or inside.startswith("\\eqref"):
+                    continue
                 wc = len(re.sub(r"\\[a-zA-Z]+\*?", " ", inside).split())
                 if wc >= 15:
                     print(f"  [LONG PAREN {wc}w] {p}:{idx}: ({inside[:90]}...)")
+            for sent in re.split(r"(?<=[.!?])\s+", line):
+                s_parens = [
+                    m.group(1).strip()
+                    for m in re.finditer(r"(?<!\\)\(([^()\n]{4,})\)", sent)
+                    if not m.group(1).strip().startswith(("\\ref", "\\eqref"))
+                    and not re.fullmatch(r"[A-Za-z0-9/\\-]+", m.group(1).strip())
+                ]
+                if len(s_parens) >= 4:
+                    print(f"  [MULTI-PAREN SENT] {p}:{idx}: {len(s_parens)} non-acronym parentheticals in one sentence")
         if re.search(r"\\end\{(table\*?|equation|align\*?|algorithm|figure\*?)\}", line):
             in_env = max(0, in_env - 1)
 PY
