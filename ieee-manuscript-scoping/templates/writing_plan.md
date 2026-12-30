@@ -23,9 +23,13 @@ Generated or refreshed by `ieee-manuscript-scoping`. Update as the manuscript ev
 2.
 3.
 
-## Evidence boundary
+## Evidence boundary & portfolio orthogonality
 
-<!-- What is in scope vs explicitly omitted (metrics, plots, device types). -->
+<!-- 1. Portfolio Scope Matrix (if sibling papers exist): exclusive device domain, core graph/oracle novelty, backend/system endpoint, and target reviewer circle.
+     2. Orthogonal Cohort Selection & Excluded Noise: why each included PDK/regime/benchmark earns its place; what toy models, superseded micro-benchmarks, or workload counters are excluded.
+     3. Full-Spectrum 4-Tier Baselines (100% analysis.md verified): (i) canonical milestones, (ii) past 3-5 yr flagship journals + conferences (ISSCC/VLSI/CICC/DAC/ICCAD/JSSC/TCAD/TCAS-I/TVLSI), (iii) open-source & foundry-native IP, (iv) IEEE-cited commercial EDA flows.
+     4. Gap-Driven Upstream Requirements (REQ-*): core thesis dimensions requiring new experiments or upstream rework (never shrink core claims out of fear of running experiments).
+     5. Prior-Art / Industry-Consensus Demotions: known mechanisms or standard foundry layout styles treated strictly as evaluation protocols rather than claimed contributions. -->
 
 ## Section outline
 

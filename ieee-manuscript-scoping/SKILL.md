@@ -67,18 +67,19 @@ python3 "$SKILL/scripts/scan_repo_for_paper.py" \
 
 Read `repo_inventory.json` plus root `README.md`. See [reference.md](reference.md) §1 for field meanings.
 
-## Step 2 — User checkpoints (mandatory when ambiguous)
+## Step 2 — User checkpoints & 7-Gate Editorial Curation (mandatory before drafting)
 
-Use **AskQuestion** or explicit chat before generating artifacts. Minimum topics:
+Use **AskQuestion** or explicit chat before generating artifacts. **CRITICAL ANTI-PATTERN**: `repo_inventory.json` shows what exists on disk, **NOT** what belongs in the paper. Never dump every repo script, toy PDK, historical microbenchmark, or loop-multiplied simulation counter into `writing_plan.md`. Apply the **7-Gate Editorial Curation Protocol** ([reference.md](reference.md) §2B):
 
-| Topic | Why |
-|-------|-----|
-| **Venue & page limit** | Caps figure count and section depth |
-| **Primary narrative axis** | Repo may support multiple papers (tool vs physics vs case study) |
-| **Evidence boundary** | What metrics appear in body (e.g., schematic vs. post-layout signoff scope) |
-| **Figure/table budget** | Must-have vs optional; single- vs double-column |
-| **Literature slugs** | Which `analysis.md` files anchor intro gap vs bib only |
-| **Simulation defaults** | Which `configs/*.yaml` or scripts are canonical for Table I / Results |
+| Gate | Editorial Requirement |
+|------|-----------------------|
+| **1. Zero-Patchwork Master Thesis** | `writing_plan.md` / `PLAN.md` must always be maintained as a clean final-state blueprint around **one falsifiable thesis**—never an append-only round-by-round patch diary. |
+| **2. Portfolio Scope De-Collision** | When sibling papers are under preparation/review by the same authors, define a **Portfolio Orthogonality Matrix** ensuring mutually exclusive ownership of `{Device/Technology Domain, Core Graph/Oracle Novelty, Backend/System Signoff Endpoint, Target Reviewer Community}`. |
+| **3. Subtraction & Orthogonal Curation** | Select a minimal, physically orthogonal cohort of technologies/benchmarks where every entry tests a distinct physical constraint; strip synthetic toy models, duplicate node variants, loop-multiplied run counters ($N\times K$ runs), raw PEX R/C element counts, and internal scraper/quarantine pipeline narration. |
+| **4. Claim-to-Evidence Symmetry & Gap-Driven Closure (Anti-Corner-Cutting)** | Every operating regime, technology cohort, and generalizability claim promised in Title/Sec. I–II must receive proportional table/figure/schematic weight in Results within the venue float budget (`<= 8` tables, `<= 12–15` total floats for 12–14p Transactions). **Never shrink core thesis scope out of fear of running experiments**—convert missing core experiments into upstream `REQ-*` tasks; prune scope **only** to eliminate cross-paper portfolio collisions or uncalibrated toy inventory. |
+| **5. Full-Spectrum 4-Tier Baselines & Citation Snowballing** | Anchor `Table I` and experimental comparisons via forward/backward citation snowballing in the target community across **all four tiers** (100% full-text `analysis.md` verified **before** `.bib`/`.tex` entry): (i) *canonical field milestones*, (ii) *past 3–5 yr flagship journals AND flagship conferences* (`ISSCC/VLSI/CICC/ESSCIRC/JSSC/TCAS-I/TVLSI` & `DAC/ICCAD/DATE/ICLR/TCAD/TODAES`), (iii) *open-source code/benchmarks & foundry-native reference IP*, and (iv) *commercial/industrial EDA flows* (cited via IEEE standards and peer-reviewed methodology papers, never marketing URLs). |
+| **6. Prior-Art & Industry-Consensus Demotion** | Demote established mechanisms (e.g., 2-stage continuous sizing gain over a discrete grid) and standard industrial layout styles (e.g., foundry double-height isolated-dual-N-well cell rows) from claimed innovations to fair baseline evaluation protocols or end-to-end verification vehicles. |
+| **7. Upstream Deliverable Rejection Criteria** | Pre-declare quantitative sanity gates (physical monotonicity such as transistor-count-to-area ordering, foundry-native area parity, acceptable whitespace/RC blowup, statistical significance $p < 0.05$) that upstream data must pass before manuscript ingestion; reject failing upstream artifacts via `REQ-*` rework. |
 
 Record answers in `paper/out/scoping/scoping_decisions.json` (copy from
 [templates/scoping_decisions.example.json](templates/scoping_decisions.example.json)).

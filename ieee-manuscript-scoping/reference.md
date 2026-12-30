@@ -25,7 +25,21 @@ Agent-authored after user checkpoints. Schema: `templates/scoping_decisions.exam
 
 Required keys: `venue`, `page_limit`, `title`, `contributions`, `figures`, `tables`, `sections`, `main_tex`.
 
-Optional: `literature_slugs`, `simulation_defaults`, `evidence_boundary`, `keywords`, `authors_placeholder`.
+Optional: `literature_slugs`, `simulation_defaults`, `evidence_boundary`, `portfolio_siblings`, `upstream_acceptance_gates`, `keywords`, `authors_placeholder`.
+
+## §2B Seven-Gate Editorial Curation & Gap-Closure Reference
+
+1. **Curation Over Inventory Dumping:** Never copy every experiment from `repo_inventory.json` into the manuscript. Exclude synthetic teaching PDKs, duplicate node variants, historical synthetic micro-circuits superseded by consensus benchmarks, loop-multiplied total SPICE run counts, raw PEX R/C element counts, and internal pipeline/scraper logs.
+2. **Anti-Corner-Cutting Rule (Gap-Driven Closure vs. Portfolio Pruning):** Distinguish strictly between:
+   - *Portfolio Collision / Non-Thesis Tangent* $\to$ prune and assign cleanly to the appropriate sibling paper;
+   - *Core Thesis Dimension Lacking Sufficient Evidence* $\to$ **never** downgrade or delete out of fear of running experiments; emit an explicit upstream `REQ-*` requirement (e.g., missing multi-regime ablations, missing FinFET/open-PDK synthesis, missing 1,000-pt MC mismatch yield, or missing recent flagship baselines) and close it rigorously.
+3. **Full-Spectrum 4-Tier Baseline Matrix (Same-Community Snowballing + 100% Full-Text `analysis.md`):**
+   - *Tier 1 (Canonical Milestones)*: classic topologies/algorithms that define the field's common reference frame;
+   - *Tier 2 (Recent 3–5 Year Flagship Journals & Conferences)*: both top journals (`JSSC`, `TCAD`, `TCAS-I`, `TVLSI`, `TODAES`, `TPEL`) and flagship conferences (`ISSCC`, `VLSI`, `CICC`, `ESSCIRC`, `DAC`, `ICCAD`, `DATE`, `ICLR`), discovered via forward (`cited-by`) and backward (`references`) snowballing from anchor papers rather than ad-hoc keyword searches;
+   - *Tier 3 (Open-Source & Foundry-Native Anchors)*: publicly reproducible RTL/circuit benchmarks and native foundry standard cells (`LVL` / HVL cells);
+   - *Tier 4 (Commercial & Industrial EDA Flows)*: industrial methodologies and standards (`IEEE Std 1801 UPF`, fixed-schematic migration, parameterized generators, variation-aware sizing) cited via IEEE standards and peer-reviewed papers—never vendor marketing URLs. Every newly added citation must have a materialized `papers/<key>/{paper.md, analysis.md}` passing `--strict` **before** entering `.bib` or `.tex`.
+4. **Claim-to-Evidence Symmetry & Float Budget Discipline:** Maintain `<= 8` tables and `<= 12–15` total floats for a 12–14 page IEEE Transactions paper. Every regime or cohort introduced in Sec. I–II must receive proportional table/figure/schematic coverage in Sec. V–VI.
+5. **Prior-Art Demotion & Upstream Sanity Rejection:** Demote known prior-art findings and standard foundry cell row styles from claimed contributions to baseline evaluation protocols; reject non-monotonic, whitespace-bloated, or statistically insignificant ($p > 0.05$) upstream artifacts before manuscript ingestion.
 
 ## §3 Figure asset plan (`figure_asset_plan.json`)
 
