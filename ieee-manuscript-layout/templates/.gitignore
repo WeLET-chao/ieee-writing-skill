@@ -1,0 +1,20 @@
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+main_build.log
+figures/*.png
+out/
+__pycache__/
+*.pyc
+
+# Keep full-text reference corpus off 'main' (synced to 'bib-corpus' branch via scripts/sync_papers_corpus.sh)
+# so Overleaf GitHub Sync never hits the ~7 MB editable-text ceiling across commit history.
+papers/

@@ -24,7 +24,9 @@ fields only to save page space.
 - Optional local PDFs: `paper/references/<bibkey>.pdf`
 - **Venue profile:** `ieee-venue-profiles` → citation density, trim uncited for pages, journal/conference naming policy
 
-If `papers/<slug>/` does not yet exist for cited entries, run **`ieee-literature-pipeline`** (reverse-backfill mode) first so L2 verification is grounded in full text rather than abstracts or memory.
+If `papers/<slug>/` does not yet exist locally:
+- First check if the repo already archives its corpus on `origin/bib-corpus` and unpack it (`bash scripts/sync_papers_corpus.sh unpack`);
+- Otherwise run **`ieee-literature-pipeline`** (reverse-backfill mode), keeping `papers/` gitignored on `main` and syncing `papers/<slug>/` to `origin/bib-corpus` (`bash scripts/sync_papers_corpus.sh pack --push`) so `main` never exceeds Overleaf's ~7 MB editable-text GitHub Sync limit.
 
 ## Two-Tier Verification Gate (L1 + L2)
 

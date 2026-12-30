@@ -1,6 +1,6 @@
 ---
 name: ieee-literature-pipeline
-description: "Orchestrates Siftra-First literature discovery, full-text materialization (research-analyze-paper), reverse-backfill from existing references.bib, and optional corpus synthesis for IEEE manuscript repos. Produces lightweight tracked papers/<slug>/{paper.md,analysis.md,provenance.json} + docs/PAPERS.md feeding L1/L2 verification in ieee-manuscript-bib and ieee-manuscript-final-review."
+description: "Orchestrates Siftra-First literature discovery, full-text materialization (research-analyze-paper), reverse-backfill from existing references.bib, and optional corpus synthesis for IEEE manuscript repos. Keeps unpacked papers/<slug>/ gitignored on main and synced to the isolated bib-corpus branch (<7 MB Overleaf editable-text safe) while tracking docs/PAPERS.md on main."
 disable-model-invocation: true
 ---
 
@@ -10,15 +10,15 @@ disable-model-invocation: true
 
 Default layout (override root/subpaths for standalone manuscript repos, e.g. `papers/<slug>/` + `docs/PAPERS.md` at repo root):
 
-| Path | Role | Git tracking |
+| Path | Role | Git tracking (`main` vs `bib-corpus`) |
 |------|------|--------------|
-| `docs/PAPERS.md` (or `paper/literature/PAPERS.md`) | Literature index table | Tracked |
-| `papers/<slug>/paper.md` | Verbatim / materialized full text | Tracked |
-| `papers/<slug>/analysis.md` | Structured 19-section digest (`--strict`) | Tracked |
-| `papers/<slug>/provenance.json` | Source backend, DOI/URL, version, validation metadata | Tracked |
-| `papers/<slug>/paper.pdf`, `figures/`, `tables/`, `audit_pages/` | Local PDF & Pass-0 binary caches | **Gitignored** |
+| `docs/PAPERS.md` + `references_crosscheck_audit.md` | Literature index & L1/L2 audit matrix | **Tracked on `main`** |
+| `scripts/sync_papers_corpus.sh` | Zero-checkout `unpack` / `pack [--push]` sync script | **Tracked on `main`** |
+| `papers/<slug>/{paper.md,analysis.md,provenance.json,...}` | Verbatim full text & 19-section strict digest | **Gitignored on `main`**; **tracked on `bib-corpus` branch** |
+| `papers/<slug>/paper.pdf`, `figures/*.png`, `audit_pages/` | Local PDF & Pass-0 binary caches | **Gitignored everywhere** |
 
-Add `papers/**/paper.pdf`, `papers/**/figures/`, `papers/**/tables/`, and `papers/**/audit_pages/` to `.gitignore` so manuscript repos stay lean while retaining full text and structured analyses for high-confidence agent cross-checking.
+> **CRITICAL OVERLEAF GITHUB-SYNC RULE (< 7 MB Editable-Text Ceiling Across History):**
+> **NEVER commit `papers/<slug>/*.md` or `*.json` onto `main`** (not even temporarily and deleting later, because Overleaf GitHub Sync replays intermediate commits and blocks any repo whose commit history crosses ~7 MB of editable plain text). Keep `papers/` in `.gitignore` on `main`, materialize `papers/<slug>/` on local disk for full-text agent auditing, and sync it to the isolated `bib-corpus` branch via `bash scripts/sync_papers_corpus.sh pack --push` (and restore on any fresh clone via `bash scripts/sync_papers_corpus.sh unpack`).
 
 Skill root (repo-local):
 

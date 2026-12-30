@@ -7,6 +7,7 @@ SKILL_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 SCOPING_TEMPLATES="$(cd "${SKILL_DIR}/../ieee-manuscript-scoping/templates" && pwd)"
 BIB_TEMPLATES="$(cd "${SKILL_DIR}/../ieee-manuscript-bib/templates" && pwd)"
 FIG_TEMPLATES="$(cd "${SKILL_DIR}/../ieee-manuscript-figures/templates" && pwd)"
+LIT_SCRIPTS="$(cd "${SKILL_DIR}/../ieee-literature-pipeline/scripts" && pwd)"
 TEMPLATE_DIR="${SKILL_DIR}/templates"
 
 PAPER_DIR="${PAPER_DIR:-${PWD}/paper}"
@@ -57,6 +58,11 @@ copy_if_missing() {
 copy_if_missing "${TEMPLATE_DIR}/IEEEtran.cls" "${PAPER_DIR}/IEEEtran.cls"
 copy_if_missing "${TEMPLATE_DIR}/IEEEabrv.bib" "${PAPER_DIR}/IEEEabrv.bib"
 copy_if_missing "${TEMPLATE_DIR}/.latexmkrc" "${PAPER_DIR}/.latexmkrc"
+copy_if_missing "${TEMPLATE_DIR}/.gitignore" "${PAPER_DIR}/.gitignore"
+if [[ -f "${LIT_SCRIPTS}/sync_papers_corpus.sh" ]]; then
+  copy_if_missing "${LIT_SCRIPTS}/sync_papers_corpus.sh" "${PAPER_DIR}/scripts/sync_papers_corpus.sh"
+  chmod +x "${PAPER_DIR}/scripts/sync_papers_corpus.sh"
+fi
 
 if [[ "${BOOTSTRAP_TEX}" -eq 1 ]]; then
   if [[ "${MODE}" == "journal" && -f "${TEMPLATE_DIR}/main_journal.tex" ]]; then
