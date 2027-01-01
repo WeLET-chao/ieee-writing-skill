@@ -19,6 +19,20 @@ High-value figure types:
 - measured/simulated comparison against a baseline,
 - ablation plot, parameter/sensitivity sweep, error distribution, or Pareto trade-off.
 
+### Four Core Visual Aesthetics & Information-Hierarchy Laws (Mandatory)
+
+1. **Emphasis-Only Color (`80%+` Black/White/Gray + 1 Primary Accent)**:
+   - Never treat the palette as decorative multi-column coloring (no rainbow block diagrams where each stage has a different pastel box; no multi-color dots along a single trajectory; no multi-color bars across homogeneous `PASS` items).
+   - Keep **80%+** of structural containers, borders, wires, baseline bars/curves, and text in **black / white / neutral gray** (`#ffffff`, `#f6f7f9`, `#888888`, `#333333`, `#111111`).
+   - Reserve **one primary accent color** (IEEE blue `#1f5fbf` / tint `#eef4fb`) strictly to highlight **the proposed contribution, active closed-loop path, or selected frontier**, and **brick red (`#c62828`)** strictly for **faults, SOA/limit thresholds, or pruned/rejected failures**. (Standard EDA mask-layer colors apply only to physical GDSII layout renders.)
+2. **Mechanism-Level Circuit Highlights on Transistor Schematics**:
+   - Never leave a schematic as an unannotated wall of black transistors, nor hang long colored slogan banners above it in place of circuit-internal callouts.
+   - Keep the base transistor schematic in clean black ink, and superimpose **targeted circuit-level highlights** directly on the governing branches, nodes, or devices: e.g., **blue dashed callout boxes** around newly synthesized/inserted subcircuits (`MNF/MPF`, `CP1/CP2`, tapered stacks, isolation clamps, fourth-terminal `Pin B` pocket ties) and **red directional current/stress arrows** (`I_fwd`, `I_sneak`, `I_q,HV`, `|V_GS|` stress, freewheeling `D_B` loops) on physical fault paths.
+3. **Zero Artificial Panel Divider Lines**:
+   - Never draw cross-hair or vertical/horizontal grid hairlines (`<line .../>` dividers or card boxes) between `(a)`, `(b)`, `(c)`, `(d)` sub-panels. Separate sub-panels purely through generous whitespace and collinear axes/baselines.
+4. **Index-Only In-Figure Panel Labels (`(a)`, `(b)`, `(c)`, `(d)`)**:
+   - Inside multi-panel figures (schematics, Matplotlib plots, GDS layouts, and multi-part block diagrams), print **only the bare panel index `(a)`, `(b)`, `(c)`, `(d)`** (`8 pt` Arial, centered on a collinear bottom baseline), never full English subcaption sentences that duplicate the LaTeX `\caption{(a)... (b)...}` below. (For GDS layouts, keep any per-cell process tag above the layout to 2–3 words such as `IHP 130 nm`.)
+
 General plot hygiene:
 
 - Axis labels must include symbols and units (e.g., `Propagation Delay (ns)`).
