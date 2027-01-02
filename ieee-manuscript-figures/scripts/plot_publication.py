@@ -30,10 +30,18 @@ FONT_TIER_TITLE: Final[float] = 8.0   # panel titles (a)/(b), axis titles
 FONT_TIER_BODY: Final[float] = 7.0    # axis ticks, legends, primary labels
 FONT_TIER_COMPACT: Final[float] = 6.0 # dense annotations, callouts, badges
 
+# Canonical 1:1 physical IEEE stroke weights (scaled 0.394x from classic 8.89-in MATLAB lw=3.0 baseline)
+SPINE_LW: Final[float] = 1.20
+TICK_MAJOR_LW: Final[float] = 1.10
+TICK_MINOR_LW: Final[float] = 0.80
+CURVE_LW: Final[float] = 1.55
+BAR_EDGE_LW: Final[float] = 0.80
+MARKER_EDGE_LW: Final[float] = 1.00
+
 GRID_KWARGS: Final[dict[str, Any]] = {
-    "linestyle": "-",
-    "linewidth": 0.35,
-    "color": "#dcdcdc",
+    "linestyle": "--",
+    "linewidth": 0.55,
+    "color": "#cccccc",
     "alpha": 0.85,
 }
 
@@ -94,25 +102,36 @@ def figsize_publication(
 
 
 def apply_publication_style(**overrides: Any) -> None:
-    """Configure Matplotlib for 1:1 IEEE vector export (Arial + stixsans, 8/7/6 pt).
+    """Configure Matplotlib for 1:1 IEEE vector export (Bold Arial, 8/7/6 pt, 1.2-pt spines).
 
-    Uses ``pdf.fonttype = 42`` (TrueType embedding) and omits ``savefig.bbox='tight'``
-    so exported PDF widths remain strictly 1:1 with IEEE ``\\columnwidth`` /
-    ``\\textwidth`` (use ``fig.subplots_adjust(...)`` or ``constrained_layout=True``
-    for margins).
+    Restores the classic IEEE/JSSC bold axis/label/curve weight hierarchy at 1:1 physical
+    column widths (3.50 in / 7.16 in), uses ``pdf.fonttype = 42`` (TrueType embedding)
+    with ``mathtext.fallback = 'stixsans'`` (zero CM/LM font leaks), and omits
+    ``savefig.bbox='tight'`` so exported PDF widths match ``\\columnwidth`` / ``\\textwidth``.
     """
     base: dict[str, Any] = {
         "font.family": "sans-serif",
         "font.sans-serif": ["Arial", "Liberation Sans", "DejaVu Sans", "sans-serif"],
-        "mathtext.fontset": "stixsans",
+        "font.weight": "bold",
+        "axes.labelweight": "bold",
+        "axes.titleweight": "bold",
+        "mathtext.fontset": "custom",
+        "mathtext.fallback": "stixsans",
+        "mathtext.rm": "Arial:bold",
+        "mathtext.it": "Arial:italic:bold",
+        "mathtext.bf": "Arial:bold",
+        "mathtext.sf": "Arial:bold",
+        "mathtext.cal": "STIXGeneral:italic:bold",
+        "mathtext.default": "it",
         "font.size": FONT_TIER_BODY,
         "axes.titlesize": FONT_TIER_TITLE,
         "axes.labelsize": FONT_TIER_TITLE,
         "xtick.labelsize": FONT_TIER_BODY,
         "ytick.labelsize": FONT_TIER_BODY,
         "legend.fontsize": FONT_TIER_COMPACT,
-        "axes.linewidth": 0.65,
+        "axes.linewidth": SPINE_LW,
         "axes.grid": True,
+        "grid.linestyle": GRID_KWARGS["linestyle"],
         "grid.linewidth": GRID_KWARGS["linewidth"],
         "grid.color": GRID_KWARGS["color"],
         "grid.alpha": GRID_KWARGS["alpha"],
@@ -120,16 +139,119 @@ def apply_publication_style(**overrides: Any) -> None:
         "ytick.direction": "in",
         "xtick.top": True,
         "ytick.right": True,
-        "xtick.major.size": 2.5,
-        "ytick.major.size": 2.5,
-        "lines.linewidth": 1.1,
-        "lines.markersize": 4.5,
+        "xtick.major.size": 3.0,
+        "ytick.major.size": 3.0,
+        "xtick.minor.size": 1.8,
+        "ytick.minor.size": 1.8,
+        "xtick.major.width": TICK_MAJOR_LW,
+        "ytick.major.width": TICK_MAJOR_LW,
+        "xtick.minor.width": TICK_MINOR_LW,
+        "ytick.minor.width": TICK_MINOR_LW,
+        "lines.linewidth": CURVE_LW,
+        "lines.markersize": 4.6,
         "pdf.fonttype": 42,
         "ps.fonttype": 42,
         "svg.fonttype": "none",
     }
     base.update(overrides)
     plt.rcParams.update(base)
+
+
+def annotate_focal_ellipse(
+    ax: Axes,
+    center_axes: tuple[float, float],
+    size_axes: tuple[float, float],
+    text: str,
+    text_axes: tuple[float, float],
+    *,
+    arrow_target_axes: Optional[tuple[float, float]] = None,
+    ellipse_color: str = "#666666",
+    text_color: str = "#111111",
+    lw: float = 1.25,
+    arrow_lw: float = 1.05,
+    fontsize: float = FONT_TIER_COMPACT,
+    ha: str = "center",
+    va: str = "center",
+    angle: float = 0.0,
+    zorder: int = 8,
+) -> None:
+    """Draw a JSSC Fig. 16-style dashed focal ellipse + bold takeaway callout in axes-fraction coords.
+
+    Using ``ax.transAxes`` guarantees crisp, undistorted ellipses on linear, semilog, and log-log axes alike.
+    """
+    from matplotlib.patches import Ellipse
+
+    ell = Ellipse(
+        center_axes,
+        width=size_axes[0],
+        height=size_axes[1],
+        angle=angle,
+        transform=ax.transAxes,
+        facecolor="none",
+        edgecolor=ellipse_color,
+        linestyle="--",
+        linewidth=lw,
+        zorder=zorder,
+    )
+    ax.add_patch(ell)
+    tgt = arrow_target_axes if arrow_target_axes is not None else center_axes
+    ax.annotate(
+        text,
+        xy=tgt,
+        xycoords="axes fraction",
+        xytext=text_axes,
+        textcoords="axes fraction",
+        fontsize=fontsize,
+        fontweight="bold",
+        color=text_color,
+        ha=ha,
+        va=va,
+        bbox=dict(fc="white", ec="none", alpha=0.88, pad=0.12),
+        arrowprops=dict(arrowstyle="-|>", lw=arrow_lw, color=ellipse_color, shrinkA=1.5, shrinkB=2.0),
+        zorder=zorder + 1,
+    )
+
+
+def annotate_span_arrow(
+    ax: Axes,
+    xy_low: tuple[float, float],
+    xy_high: tuple[float, float],
+    text: str,
+    xy_text: tuple[float, float],
+    *,
+    coords: str = "data",
+    color: str = "#08519C",
+    lw: float = 1.05,
+    fontsize: float = FONT_TIER_COMPACT,
+    ha: str = "center",
+    va: str = "center",
+    bidirectional: bool = True,
+    zorder: int = 8,
+) -> None:
+    """Draw a crisp bidirectional (<->) or directional (-|>) quantitative delta/gain span arrow."""
+    style = "<->" if bidirectional else "-|>"
+    ax.annotate(
+        "",
+        xy=xy_high,
+        xycoords=coords,
+        xytext=xy_low,
+        textcoords=coords,
+        arrowprops=dict(arrowstyle=style, lw=lw, color=color, shrinkA=0.5, shrinkB=0.5),
+        zorder=zorder,
+    )
+    ax.text(
+        xy_text[0],
+        xy_text[1],
+        text,
+        transform=ax.transAxes if coords == "axes fraction" else ax.transData,
+        fontsize=fontsize,
+        fontweight="bold",
+        color=color,
+        ha=ha,
+        va=va,
+        bbox=dict(fc="white", ec="none", alpha=0.90, pad=0.10),
+        zorder=zorder + 1,
+    )
 
 
 def axes_grid(ax: Axes, **kwargs: Any) -> None:

@@ -90,18 +90,30 @@ architecture/flow SVGs, transistor schematics, and GDSII layouts), verified at
 
 ### Matplotlib Publication Style (`scripts/plot_publication.py`)
 
-Import `PALETTE`, `figsize_publication()`, `apply_publication_style()`,
-`point_label_ha()`, and `savefig_publication()` from `scripts/plot_publication.py`:
+Import `PALETTE`, `SPINE_LW`, `CURVE_LW`, `BAR_EDGE_LW`, `MARKER_EDGE_LW`,
+`figsize_publication()`, `apply_publication_style()`, `annotate_focal_ellipse()`,
+`annotate_span_arrow()`, `point_label_ha()`, and `savefig_publication()` from
+`scripts/plot_publication.py`:
 
 - **Canvas**: 1:1 physical IEEE widths (`SINGLE_COL_IN = 3.50`,
   `DOUBLE_COL_IN = 7.16`), exported as vector PDF (with optional 300-dpi PNG
   preview) and `pdf.fonttype = 42` TrueType embedding.
-- **Typography**: Arial + `stixsans` math, strict `8 / 7 / 6 pt` hierarchy.
-- **Stroke & marker weights**: `axes.linewidth = 0.65`, `lines.linewidth = 1.1`,
-  `lines.markersize = 4.5`, inward ticks on all four spines, subtle light grid
-  (`#dcdcdc`, `0.35 pt`).
-- **Palette**: 5 print-friendly semantic colors (`blue`, `red`, `green`, `amber`,
-  `gray`, plus `purple`/`black`), consistent across plots and diagrams.
+- **Typography**: **Arial Bold** (`font.weight = "bold"`, `axes.labelweight = "bold"`)
+  + bold Arial math (`mathtext.fallback = "stixsans"`, zero `CM`/`LM` leaks),
+  strict `8 / 7 / 6 pt` hierarchy.
+- **Stroke & marker weights**: `axes.linewidth = 1.20 pt`, inward ticks on all
+  four spines (`1.10 pt` major, `0.80 pt` minor), `lines.linewidth = 1.55 pt`,
+  `BAR_EDGE_LW = 0.80 pt`, `MARKER_EDGE_LW = 1.00 pt`, subtle dashed/dotted grid
+  (`#cccccc`, `0.55 pt`).
+- **Bespoke human-crafted focal callouts**: Add 1–2 purposeful focal annotations
+  per subplot—dashed gray/accent focal ellipses (`annotate_focal_ellipse`) around
+  operating-point knees or Pareto clusters with straight leader arrows, color-matched
+  2-line curve callouts (`887 nW\n@0.2 V`), and bidirectional/directional gain
+  span arrows (`annotate_span_arrow`, e.g., `2.57×`, `+24.6%`, `−53%`)—so reviewers
+  read the quantitative conclusion directly off the plot without clutter.
+- **Palette**: Split by visual element type (MATLAB primaries `#0000FF/#FF0000/#008000/#7030A0/#EA700D`
+  for curves/schematics, `B1` single-hue blue or `B4` gray/steel-blue/crimson for
+  grouped bars, and B/W/Gray baselines + `#FF0000/#0000FF` `Ours` for Pareto scatters).
 - **PASS/FAIL grids**: Use `draw_pass_fail_heatmap()` with discrete red/green
   patch legend (skip generating a heatmap when all entries pass—report in text).
 
