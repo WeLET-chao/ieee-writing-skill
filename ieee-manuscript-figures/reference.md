@@ -19,18 +19,23 @@ High-value figure types:
 - measured/simulated comparison against a baseline,
 - ablation plot, parameter/sensitivity sweep, error distribution, or Pareto trade-off.
 
-### Four Core Visual Aesthetics & Information-Hierarchy Laws (Mandatory)
+### Five Core Visual Aesthetics & Information-Hierarchy Laws (Mandatory)
 
-1. **Emphasis-Only Color (`80%+` Black/White/Gray + 1 Primary Accent)**:
-   - Never treat the palette as decorative multi-column coloring (no rainbow block diagrams where each stage has a different pastel box; no multi-color dots along a single trajectory; no multi-color bars across homogeneous `PASS` items).
-   - Keep **80%+** of structural containers, borders, wires, baseline bars/curves, and text in **black / white / neutral gray** (`#ffffff`, `#f6f7f9`, `#888888`, `#333333`, `#111111`).
-   - Reserve **one primary accent color** (IEEE blue `#1f5fbf` / tint `#eef4fb`) strictly to highlight **the proposed contribution, active closed-loop path, or selected frontier**, and **brick red (`#c62828`)** strictly for **faults, SOA/limit thresholds, or pruned/rejected failures**. (Standard EDA mask-layer colors apply only to physical GDSII layout renders.)
-2. **Mechanism-Level Circuit Highlights on Transistor Schematics**:
-   - Never leave a schematic as an unannotated wall of black transistors, nor hang long colored slogan banners above it in place of circuit-internal callouts.
-   - Keep the base transistor schematic in clean black ink, and superimpose **targeted circuit-level highlights** directly on the governing branches, nodes, or devices: e.g., **blue dashed callout boxes** around newly synthesized/inserted subcircuits (`MNF/MPF`, `CP1/CP2`, tapered stacks, isolation clamps, fourth-terminal `Pin B` pocket ties) and **red directional current/stress arrows** (`I_fwd`, `I_sneak`, `I_q,HV`, `|V_GS|` stress, freewheeling `D_B` loops) on physical fault paths.
-3. **Zero Artificial Panel Divider Lines**:
+1. **Element-Matched Color Hierarchy (Lines vs. Bars vs. Pareto vs. Block Diagrams)**:
+   - **Block / Architecture Diagrams**: Keep **80%+** of structural containers, borders, wires, and text in **black / white / neutral gray** (`#ffffff`, `#f6f7f9`, `#888888`, `#333333`, `#111111`), reserving primary accent blue/red strictly for proposed core modules, closed-loop feedback paths, and physical conflict/fault gates (never rainbow pastel stage columns).
+   - **Multi-Curve Line / Waveform Plots (`1–1.3 pt` strokes)**: Use crisp MATLAB/JSSC high-contrast primaries (`#0000FF` blue, `#FF0000` red, `#008000` green, `#7030A0` purple, `#EA700D` orange, `#000000` black / `#666666` gray) paired with distinct linestyles.
+   - **Grouped Bar Charts (large filled rectangles)**: Avoid clashing multi-hue neon blocks; use **single-hue lightness progression (`B1`: `#D6E6F4` → `#6BAED6` → `#08519C`)** or **gray + steel-blue + crimson/navy (`B4`: `#E0E0E0` / `#3B73B9` / `#CC2222`)**.
+   - **Pareto / FoM Scatter Plots**: Plot all prior-art references in **black/gray hollow or filled geometric markers (`□`, `○`, `△`, `◇`)** and highlight **only `Ours`** in **1–2 primary emphasis colors (`#FF0000` red and/or `#0000FF` blue)**.
+2. **JSSC-Grade Mechanism Highlights & Non-Overlapping Current Lanes on Transistor Schematics**:
+   - Keep base conducting transistors and wires in crisp `#000000` black on a pure `#FFFFFF` white background; **never fill schematic dashed callout boxes with pastel background tints (`fill="none"` mandatory)** and never hang verbose colored slogan banners above schematics.
+   - Combine `#CCCCCC` light-gray dimming for off-state transistors/branches, `#888888` or `#0000FF`/`#FF0000`/`#008000` `fill="none"` dashed sub-block boxes, and direct `#0000FF` / `#FF0000` / `#008000` coloring of governing transistors, key nodes/wires, or miniature rising/falling step-edge glyphs.
+   - **Dedicated Current-Arrow Lane Rule**: Draw branch current arrows (`#FF0000` pull-up/charging or fault, `#0000FF` pull-down/discharging) as clean straight solid/dashed arrows inside an **open lane between the transistor channel and its shifted designator label (`M_xx`)** (or parallel open whitespace), **never crossing over wires, gate taps, or transistor labels**.
+3. **Virtuoso / KLayout Mask-Hatch Standard for Physical GDSII Layouts**:
+   - Never render standard-cell or macro GDSII layouts as opaque flat solid blocks or muddy pastel N-well backgrounds that hide underlying diffusion, poly gates, and contacts.
+   - Render on a clean `#FFFFFF` background with thin N-well/row outlines (`fill="none"`), translucent vector hatching (`P+ Active` magenta `xxxx`, `N+ Active` green `////`, `Poly` red `////`, `Metal 1` blue `////`, `Metal 2` purple `\\\\`), solid bright gold-orange (`#FF9800`) contact/via squares, bold red (`#CC1111`) in-rail/pin labels (`VDDH`, `VSS`, `VDDL`, `IN`, `OUT`) with crisp white halo, and blue (`#0022CC`) `<|-|>` width/height dimension rulers placed clear of the bottom rail.
+4. **Zero Artificial Panel Divider Lines**:
    - Never draw cross-hair or vertical/horizontal grid hairlines (`<line .../>` dividers or card boxes) between `(a)`, `(b)`, `(c)`, `(d)` sub-panels. Separate sub-panels purely through generous whitespace and collinear axes/baselines.
-4. **Index-Only In-Figure Panel Labels (`(a)`, `(b)`, `(c)`, `(d)`)**:
+5. **Index-Only In-Figure Panel Labels (`(a)`, `(b)`, `(c)`, `(d)`)**:
    - Inside multi-panel figures (schematics, Matplotlib plots, GDS layouts, and multi-part block diagrams), print **only the bare panel index `(a)`, `(b)`, `(c)`, `(d)`** (`8 pt` Arial, centered on a collinear bottom baseline), never full English subcaption sentences that duplicate the LaTeX `\caption{(a)... (b)...}` below. (For GDS layouts, keep any per-cell process tag above the layout to 2–3 words such as `IHP 130 nm`.)
 
 General plot hygiene:

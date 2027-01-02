@@ -37,21 +37,31 @@ GRID_KWARGS: Final[dict[str, Any]] = {
     "alpha": 0.85,
 }
 
-# Print-friendly, colorblind-conscious IEEE 5-color semantic palette
+# Canonical IEEE IC/EDA semantic palettes split by visual element type:
+#   1) Line / Curve / Schematic Callout Primaries (high-contrast MATLAB/JSSC primaries for 1-pt strokes & callouts)
+#   2) Bar-Fill Harmonious Palettes (B1 single-hue blue progression & B4 gray/blue/red contrast; never clash neon fills)
 PALETTE: Final[dict[str, str]] = {
-    "blue": "#1f5fbf",        # Proposed / Primary series
-    "blue_dark": "#0d47a1",
-    "blue_light": "#90caf9",
-    "red": "#c62828",         # Conflict / Failure / Worst-case
-    "red_dark": "#b71c1c",
-    "green": "#2e7d32",       # Pass / Signoff / Remedy
-    "green_dark": "#1b5e20",
-    "amber": "#ef6c00",       # Secondary / Predictive / Accent
-    "amber_dark": "#a64b00",
-    "purple": "#6a1b9a",      # Auxiliary / Fifth distinct series
-    "gray": "#546e7a",        # Baseline / Neutral reference
-    "gray_light": "#bdbdbd",
-    "black": "#222222",
+    # Crisp line & schematic callout primaries
+    "blue": "#0000FF",        # Primary curve / proposed subcircuit or pull-down callout
+    "blue_dark": "#002299",
+    "blue_light": "#D6E6F4",
+    "red": "#FF0000",         # Primary contrast curve / fault loop / Ours Pareto highlight
+    "red_dark": "#CC0000",
+    "green": "#008000",       # Third curve / auxiliary or safe-path schematic highlight
+    "green_dark": "#006400",
+    "amber": "#EA700D",       # Fourth curve (lines only; avoid pairing with neon blue in bars)
+    "amber_dark": "#B45309",
+    "purple": "#7030A0",      # Fifth curve
+    "gray": "#666666",        # Baseline curve / reference
+    "gray_light": "#E0E0E0",  # Baseline bar fill
+    "gray_off": "#CCCCCC",    # Dimmed inactive/off schematic devices & wires
+    "black": "#000000",
+    # Harmonious grouped-bar fills (B1 single-hue sequential & B4 gray/steel-blue/crimson)
+    "bar_b1_light": "#D6E6F4",
+    "bar_b1_mid": "#6BAED6",
+    "bar_b1_dark": "#08519C",
+    "bar_steel": "#3B73B9",
+    "bar_crimson": "#CC2222",
 }
 
 

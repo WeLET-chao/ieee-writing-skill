@@ -30,9 +30,12 @@ takeaway. Works with Python/Matlab/plot scripts or static assets.
 2. **Figure type audit (§1)** — Prefer traces, baselines, ablations, sweeps,
    hysteresis/memory, error/residual, Pareto, or workflow diagrams when
    methodology-heavy.
-3. **Plot & visual hierarchy hygiene**
-   - **Emphasis-only color (`80%+` B/W/Gray)**: Keep containers, borders, wires, and baselines in black/white/gray; use 1 primary accent (`#1f5fbf` blue) for the proposed method/path and red (`#c62828`) strictly for faults/limits (never rainbow columns or multi-color single trajectories).
-   - **Schematic mechanism highlights**: Keep base schematics black and highlight key transistors, branches, bulk ties, or fault current loops (`I_sneak`, `I_fwd`, `|V_GS|`) directly with blue dashed callout boxes or red current arrows rather than top slogan banners.
+3. **Plot & visual hierarchy hygiene (split by figure type)**
+   - **Multi-curve line plots**: Use high-contrast MATLAB/IEEE primaries (`#0000FF`, `#FF0000`, `#008000`, `#7030A0`, `#EA700D`, `#000000` / `#666666` gray) paired with distinct linestyles so `1 pt` curves stay razor-sharp at column width.
+   - **Grouped bar charts**: Never mix clashing neon fills (`#0000FF` + bright orange + gray); use **single-hue lightness progression (`B1`: `#D6E6F4` → `#6BAED6` → `#08519C`)** or **neutral gray + steel-blue + crimson/navy (`B4`: `#E0E0E0` / `#3B73B9` / `#CC2222`)**.
+   - **Pareto scatter plots**: Encode all prior-art baselines in **black/gray hollow or filled geometric shapes (`□`, `○`, `△`, `◇`)**, reserving **1–2 primary emphasis colors (`#0000FF` / `#FF0000`)** strictly for `Ours`.
+   - **Circuit schematics & concept diagrams**: Keep base schematics `#000000` black on `#FFFFFF` white (`80%+` B/W/Gray containers; **never put pastel background fills inside schematic dashed boxes—use `fill="none"`**). Combine `#CCCCCC` dimming for off-state devices, `#888888` or `#0000FF`/`#FF0000`/`#008000` `fill="none"` dashed boxes or direct transistor/node highlights, and place **solid straight current arrows cleanly in a dedicated open lane between the transistor body and its shifted designator label (`M_xx`)** with zero wire/text overlap.
+   - **Physical GDSII / standard-cell layouts**: Render authentic **Virtuoso/KLayout mask stipple/hatching** on a clean white background (thin N-well outlines `fill="none"`, `P+ Active` magenta `xxxx`, `N+ Active` green `////`, `Poly` red `////`, `M1` blue `////`, `M2` purple `\\\\`, solid gold-orange `#FF9800` contact/via squares, bold red in-rail/pin labels with white halo, and blue `<|-|>` dimension rulers)—never opaque flat solid rectangles that hide underlying gates and contacts.
    - **Zero artificial panel dividers & index-only labels**: Never draw divider lines between sub-panels; print only bare `(a)`, `(b)`, `(c)`, `(d)` (`8 pt`) below sub-panels and leave full descriptions to LaTeX `\caption{}`.
    - Axis labels: symbol + units.
    - Consistent color mapping across related figures.
